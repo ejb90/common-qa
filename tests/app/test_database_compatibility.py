@@ -10,9 +10,9 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from qa_tool.core.archive import create_comparison_archive
-from qa_tool.webapp.app import resolve_database_path
-from qa_tool.webapp.data import (
+from common_qa.core.archive import create_comparison_archive
+from common_qa.webapp.app import resolve_database_path
+from common_qa.webapp.data import (
     RunFilters,
     clear_database_caches,
     count_runs,
@@ -22,9 +22,9 @@ from qa_tool.webapp.data import (
     load_run_summary,
     load_runs,
 )
-from qa_tool.webapp.settings import load_settings
+from common_qa.webapp.settings import load_settings
 
-APP_PATH = Path(__file__).resolve().parents[2] / "qa_tool" / "webapp" / "app.py"
+APP_PATH = Path(__file__).resolve().parents[2] / "common_qa" / "webapp" / "app.py"
 
 
 def write_settings(tmp_path: Path, database_path: Path) -> Path:
@@ -77,7 +77,7 @@ def run_app(monkeypatch: pytest.MonkeyPatch, settings_path: Path) -> AppTest:
     load_settings.clear()
     load_runs.clear()
     load_run_summary.clear()
-    monkeypatch.setenv("QA_TOOL_SETTINGS", str(settings_path))
+    monkeypatch.setenv("COMMON_QA_SETTINGS", str(settings_path))
     return AppTest.from_file(APP_PATH).run(timeout=10)
 
 
@@ -90,9 +90,9 @@ def test_default_database_falls_back_to_repository_example(
     example_database.parent.mkdir()
     example_database.touch()
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr("qa_tool.webapp.app.EXAMPLE_DATABASE", example_database)
+    monkeypatch.setattr("common_qa.webapp.app.EXAMPLE_DATABASE", example_database)
     new_example = tmp_path / "examples" / "runs-new.duckdb"
-    monkeypatch.setattr("qa_tool.webapp.app.NEW_EXAMPLE_DATABASE", new_example)
+    monkeypatch.setattr("common_qa.webapp.app.NEW_EXAMPLE_DATABASE", new_example)
 
     assert resolve_database_path("runs.duckdb") == example_database
     new_example.touch()
@@ -318,7 +318,7 @@ def test_analysis_views_render_without_exceptions(
     load_settings.clear()
     load_runs.clear()
     load_run_summary.clear()
-    monkeypatch.setenv("QA_TOOL_SETTINGS", str(settings_path))
+    monkeypatch.setenv("COMMON_QA_SETTINGS", str(settings_path))
     app = AppTest.from_file(APP_PATH)
     app.query_params["view"] = view
 

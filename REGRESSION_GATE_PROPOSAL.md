@@ -62,7 +62,7 @@ snapshot.
 
 ### 1. Add a strict policy and evaluation layer
 
-Create `qa_tool/core/gates.py` containing immutable policy and result models
+Create `common_qa/core/gates.py` containing immutable policy and result models
 plus pure functions for:
 
 - Loading and validating policy TOML.
@@ -81,9 +81,9 @@ behavior can be tested directly.
 Add these commands:
 
 ```text
-qa-tool check versions BASE TEST --policy POLICY.toml
-qa-tool check collections --field FIELD --base VALUE --test VALUE --policy POLICY.toml
-qa-tool check models --base MODEL --test MODEL --policy POLICY.toml
+common-qa check versions BASE TEST --policy POLICY.toml
+common-qa check collections --field FIELD --base VALUE --test VALUE --policy POLICY.toml
+common-qa check models --base MODEL --test MODEL --policy POLICY.toml
 ```
 
 Common options:
@@ -124,13 +124,13 @@ dependencies = [
 
 `junitparser` can create suites and cases from scratch, attach failures and
 properties, escape values, and write to files or file-like objects. Version 5
-supports Python 3.10 and later, which is compatible with QA Tool's Python 3.11
+supports Python 3.10 and later, which is compatible with common-qa's Python 3.11
 minimum. The renderer should use its xUnit2 `TestSuite` and `TestCase` models,
 with one case per model and metric and a `Failure` result for a policy
 regression.
 
 Do not use pytest's built-in JUnit writer for this output. That writer is tied
-to executing pytest tests, whereas gate evaluations are QA Tool domain results;
+to executing pytest tests, whereas gate evaluations are common-qa domain results;
 pytest also documents compatibility limitations for some custom properties.
 The standard library's `xml.etree.ElementTree` would work, but would require QA
 Tool to own more schema, escaping, and serialization behavior.
@@ -145,7 +145,7 @@ should refuse to replace a file unless `--force` is supplied.
 
 ### 4. Extend comparison snapshots
 
-Extend `qa_tool/core/archive.py` so gate-created snapshots include:
+Extend `common_qa/core/archive.py` so gate-created snapshots include:
 
 ```text
 gate-policy.toml

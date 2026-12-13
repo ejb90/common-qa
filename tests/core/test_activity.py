@@ -6,8 +6,8 @@ import duckdb
 import pandas as pd
 import pytest
 
-from qa_tool.core.activity import RecentOptions, TrendOptions, recent_overview, trend_overview, window_start
-from qa_tool.core.outliers import score_outlier_runs
+from common_qa.core.activity import RecentOptions, TrendOptions, recent_overview, trend_overview, window_start
+from common_qa.core.outliers import score_outlier_runs
 
 NOW = pd.Timestamp("2026-12-07T12:00:00Z")
 

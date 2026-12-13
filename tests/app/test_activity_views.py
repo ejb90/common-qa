@@ -33,8 +33,8 @@ def test_activity_pages_show_single_metric_recent_outlier_and_compute(tmp_path: 
     def script(database: str) -> None:
         import pandas as pd
 
-        from qa_tool.webapp.data import database_revision, load_run_schema
-        from qa_tool.webapp.views.activity import show_trends, show_whats_new
+        from common_qa.webapp.data import database_revision, load_run_schema
+        from common_qa.webapp.views.activity import show_trends, show_whats_new
 
         revision = database_revision(database)
         schema = load_run_schema(database, "model", "version", revision)

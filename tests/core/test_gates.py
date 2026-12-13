@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from junitparser import JUnitXml
 
-from qa_tool.core.gates import evaluate_gate, gate_evaluation_junit, parse_gate_policy
+from common_qa.core.gates import evaluate_gate, gate_evaluation_junit, parse_gate_policy
 
 
 def comparison_rows() -> pd.DataFrame:
@@ -142,7 +142,7 @@ def test_junit_round_trip_records_cases_failures_and_properties() -> None:
     cases = list(suite)
 
     assert rendered.startswith("<?xml")
-    assert suite.name == "qa-tool regression gate"
+    assert suite.name == "common-qa regression gate"
     assert len(cases) == 2
     assert sum(bool(case.result) for case in cases) == 1
     assert "allowed_change" in rendered

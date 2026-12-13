@@ -1,11 +1,11 @@
-# QA Tool
+# common-qa
 
-QA Tool is a small system for collecting, browsing, comparing, and exporting quality-assurance run data. It stores run metadata in DuckDB, retains a link to each run's artifact directory, and offers the same analysis through a Streamlit web application or a Rich-powered command line.
+common-qa is a small system for collecting, browsing, comparing, and exporting quality-assurance run data. It stores run metadata in DuckDB, retains a link to each run's artifact directory, and offers the same analysis through a Streamlit web application or a Rich-powered command line.
 
 !!! tip "Try the hosted example"
     Explore the example database in the [hosted Streamlit demo](https://apptool-kgot2gkatwwj5qzxn5esrm.streamlit.app/).
 
-![QA Tool architecture](assets/architecture.svg){ loading=lazy }
+![common-qa architecture](assets/architecture.svg){ loading=lazy }
 
 ## Choose an interface
 
@@ -26,7 +26,7 @@ QA Tool is a small system for collecting, browsing, comparing, and exporting qua
 - **One DuckDB database.** `runs` contains one row per run. `run_summary` contains precomputed overview values.
 - **Flexible metadata.** The required source fields are `uid`, `date`, and configured model/version columns. New JSON keys become new DuckDB columns when ingested.
 - **Artifact-aware.** The `artifact` column points to the directory that holds detailed outputs such as Parquet time series.
-- **Shared calculations.** `qa_tool.core` owns the database queries, selections, comparisons, and Plotly figure builders used by both interfaces.
+- **Shared calculations.** `common_qa.core` owns the database queries, selections, comparisons, and Plotly figure builders used by both interfaces.
 
 ## Typical workflow
 
@@ -34,12 +34,22 @@ QA Tool is a small system for collecting, browsing, comparing, and exporting qua
 metadata.json + artifact directory
         │
         ▼
-qa-tool ingest
+common-qa ingest
         │
         ▼
 runs.duckdb  ──────────► Streamlit dashboard ──► comparison archive
         │
-        └──────────────► qa-tool reports / comparisons ──► comparison archive
+        └──────────────► common-qa reports / comparisons ──► comparison archive
 ```
 
 Start with [Getting started](getting-started.md), then use the [Configuration](configuration.md) guide to adapt paths and views to your data.
+
+## Common Tools suite
+
+common-qa is the run tracking and regression comparison part of Common Tools.
+`common-geometry` describes geometry and materials, while `common-analysis`
+reads and analyses simulation results. These are independent projects; a
+direct analysis-to-QA integration is not yet provided.
+
+The distribution and command-line interface are named `common-qa`; the Python
+import is `common_qa`.

@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from qa_tool.core.outliers import MODIFIED_Z_SCALE, rank_outlier_runs, score_outlier_runs
+from common_qa.core.outliers import MODIFIED_Z_SCALE, rank_outlier_runs, score_outlier_runs
 
 
 def cohort(values: list[float | None]) -> pd.DataFrame:

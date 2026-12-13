@@ -6,6 +6,6 @@ The first reference pass covers the shared core library, terminal CLI, and inges
 
 | Package | Role |
 | --- | --- |
-| [`qa_tool.core`](core.md) | Database queries, selections, comparisons, settings helpers, and Plotly figure builders. |
-| [`qa_tool.cli`](cli.md) | Rich Click commands, terminal output, and file-artifact export. |
-| [`qa_tool.ingest`](ingest.md) | JSON/artifact ingestion and DuckDB summary refresh. |
+| [`common_qa.core`](core.md) | Database queries, selections, comparisons, settings helpers, and Plotly figure builders. |
+| [`common_qa.cli`](cli.md) | Rich Click commands, terminal output, and file-artifact export. |
+| [`common_qa.ingest`](ingest.md) | JSON/artifact ingestion and DuckDB summary refresh. |

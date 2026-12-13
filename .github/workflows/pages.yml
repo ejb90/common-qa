@@ -28,10 +28,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install documentation dependencies
-        run: uv sync --no-dev --extra docs
+        run: uv sync --locked --no-dev --extra docs --extra web
 
       - name: Build documentation strictly
-        run: uv run mkdocs build --strict --site-dir site
+        run: uv run --extra docs --extra web mkdocs build --strict --site-dir site
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

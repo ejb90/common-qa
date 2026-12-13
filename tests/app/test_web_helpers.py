@@ -11,8 +11,8 @@ import pandas as pd
 import pytest
 from pandas.io.formats.style import Styler
 
-from qa_tool.core.artifacts import ArtifactLimits, iter_artifact_files, local_artifact_candidates
-from qa_tool.webapp.artifacts import (
+from common_qa.core.artifacts import ArtifactLimits, iter_artifact_files, local_artifact_candidates
+from common_qa.webapp.artifacts import (
     bounded_plot_data,
     compare_run_parquet_pairs,
     find_time_column,
@@ -30,12 +30,12 @@ from qa_tool.webapp.artifacts import (
     safe_extract_tar,
     split_series_column,
 )
-from qa_tool.webapp.compare import (
+from common_qa.webapp.compare import (
     build_run_scalar_comparison,
     comparison_coverage,
     comparison_metadata,
 )
-from qa_tool.webapp.data import (
+from common_qa.webapp.data import (
     database_cache_generation,
     database_cache_ttl_seconds,
     database_max_query_rows,
@@ -44,15 +44,15 @@ from qa_tool.webapp.data import (
     dataframe_to_json,
     dataframe_to_pickle,
 )
-from qa_tool.webapp.exports import dataframes_to_zip, export_name
-from qa_tool.webapp.settings import configured_metrics, deep_merge_settings, override_settings_path
-from qa_tool.webapp.styling import (
+from common_qa.webapp.exports import dataframes_to_zip, export_name
+from common_qa.webapp.settings import configured_metrics, deep_merge_settings, override_settings_path
+from common_qa.webapp.styling import (
     comparison_color_bounds,
     comparison_column_bound,
     styled_comparison_table,
 )
-from qa_tool.webapp.views.common import empirical_cdf
-from qa_tool.webapp.views.compare_collection import (
+from common_qa.webapp.views.common import empirical_cdf
+from common_qa.webapp.views.compare_collection import (
     collection_parameter_columns,
     compact_collection_label,
     string_collection_mask,
@@ -300,7 +300,7 @@ def test_dataframe_settings_and_styling_helpers(monkeypatch: pytest.MonkeyPatch,
 
     merged = deep_merge_settings({"page": {"title": "A", "layout": "wide"}}, {"page": {"title": "B"}})
     assert merged == {"page": {"title": "B", "layout": "wide"}}
-    monkeypatch.setenv("QA_TOOL_SETTINGS", str(tmp_path / "settings.toml"))
+    monkeypatch.setenv("COMMON_QA_SETTINGS", str(tmp_path / "settings.toml"))
     assert override_settings_path() == tmp_path / "settings.toml"
     assert configured_metrics(["missing", "density"], ["density"], ["density"]) == ["density"]
 

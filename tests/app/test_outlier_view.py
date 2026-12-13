@@ -9,7 +9,7 @@ def test_outlier_view_ranks_runs_and_exposes_metric_evidence() -> None:
     def script() -> None:
         import pandas as pd
 
-        from qa_tool.webapp.views.outliers import show_outlier_runs
+        from common_qa.webapp.views.outliers import show_outlier_runs
 
         runs = pd.DataFrame(
             {
@@ -42,7 +42,7 @@ def test_outlier_view_refuses_incomplete_cohort() -> None:
     def script() -> None:
         import pandas as pd
 
-        from qa_tool.webapp.views.outliers import show_outlier_runs
+        from common_qa.webapp.views.outliers import show_outlier_runs
 
         show_outlier_runs(pd.DataFrame(), ["score"], complete_selection=False)
 
@@ -58,7 +58,7 @@ def test_outlier_view_includes_run_flagged_in_just_one_parameter() -> None:
     def script() -> None:
         import pandas as pd
 
-        from qa_tool.webapp.views.outliers import show_outlier_runs
+        from common_qa.webapp.views.outliers import show_outlier_runs
 
         runs = pd.DataFrame(
             {

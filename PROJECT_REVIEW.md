@@ -1,4 +1,4 @@
-# QA Tool: Remaining Review Work
+# common-qa: Remaining Review Work
 
 This document records only the outstanding work from the project-wide review performed on 24 November 2026. It was reconciled against release `v0.7.1` on 26 November 2026; completed items have been removed.
 
@@ -46,7 +46,7 @@ Completion criterion: type regressions and known dependency or workflow risks ar
 - [ ] Replace non-informative docstrings such as `Handle ...` with useful contracts or remove them where a docstring adds no value.
 - [ ] Consolidate duplicated collection-selection behavior between core and Streamlit code.
 - [ ] Narrow broad `except Exception` handlers and log optional-feature failures with useful context.
-- [ ] Continue moving reusable calculations out of Streamlit views and into `qa_tool.core`.
+- [ ] Continue moving reusable calculations out of Streamlit views and into `common_qa.core`.
 
 Completion criterion: shared behavior has one tested implementation, and operational failures are not silently hidden by broad exception handling.
 
@@ -54,7 +54,7 @@ Completion criterion: shared behavior has one tested implementation, and operati
 
 - [ ] Add backup, restore, retention, and disaster-recovery guidance.
 - [ ] Document artifact security and resource limits after they are implemented.
-- [ ] Replace shock-bubble-specific packaged defaults with generic QA Tool defaults, leaving domain-specific values in examples.
+- [ ] Replace shock-bubble-specific packaged defaults with generic common-qa defaults, leaving domain-specific values in examples.
 
 Completion criterion: installation, operation, upgrade, recovery, and security expectations are documented without relying on project-specific knowledge.
 

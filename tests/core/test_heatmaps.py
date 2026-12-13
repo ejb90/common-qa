@@ -5,8 +5,8 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from qa_tool.core.gates import parse_gate_policy
-from qa_tool.core.heatmaps import coverage_cells, regression_cells, stability_cells
+from common_qa.core.gates import parse_gate_policy
+from common_qa.core.heatmaps import coverage_cells, regression_cells, stability_cells
 
 
 def test_regression_cells_respect_direction_zero_limits_and_missing_data() -> None:

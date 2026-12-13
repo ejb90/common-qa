@@ -1,36 +1,36 @@
 # Deploy from a Docker Swarm manager:
-# docker stack deploy --with-registry-auth -c swarm-compose.yml qa-tool
+# docker stack deploy --with-registry-auth -c swarm-compose.yml common-qa
 #
 # Replace the image name and source paths with the Harbor repository and shared
 # filesystem paths provisioned by your platform team. The source paths must
 # exist on the node selected by the placement constraint.
 services:
-  qa-tool:
-    image: harbor.example.com/qa/qa-tool:0.7.1
+  common-qa:
+    image: harbor.example.com/qa/common-qa:0.7.1
     environment:
-      QA_TOOL_SETTINGS: /etc/qa-tool/settings.toml
+      COMMON_QA_SETTINGS: /etc/common-qa/settings.toml
     configs:
-      - source: qa_tool_settings
-        target: /etc/qa-tool/settings.toml
+      - source: common_qa_settings
+        target: /etc/common-qa/settings.toml
         uid: "10001"
         gid: "10001"
         mode: 0444
     # Deliberately no published port: users must enter through the
     # LDAP-authenticated reverse proxy on this private overlay network.
     networks:
-      - qa_tool_private
+      - common_qa_private
     volumes:
       # Mount the parent so an atomic `current` symlink promotion changes the
       # database and artifacts together. The dashboard never writes here.
       - type: bind
-        source: /srv/qa-tool
+        source: /srv/common-qa
         target: /data
         read_only: true
       # Optional but recommended: this is the dashboard's only writable area.
       # If persistence is not required, remove this mount and point the archive
-      # settings at a temporary directory such as /tmp/qa-tool-archive.
+      # settings at a temporary directory such as /tmp/common-qa-archive.
       - type: bind
-        source: /srv/qa-tool/comparisons
+        source: /srv/common-qa/comparisons
         target: /archive
     deploy:
       # Keep a single replica while this application uses file-based DuckDB.
@@ -55,10 +55,10 @@ services:
           - node.labels.qa_data == true
 
 configs:
-  qa_tool_settings:
-    file: ./deploy/qa-tool.toml
+  common_qa_settings:
+    file: ./deploy/common-qa.toml
 
 networks:
-  qa_tool_private:
+  common_qa_private:
     external: true
-    name: qa-tool-private
+    name: common-qa-private

@@ -1,6 +1,6 @@
 # Getting started
 
-This guide creates a small DuckDB database from one run, opens the dashboard, and generates a CLI report. Start with [Installation](installation.md) if QA Tool is not installed yet.
+This guide creates a small DuckDB database from one run, opens the dashboard, and generates a CLI report. Start with [Installation](installation.md) if common-qa is not installed yet.
 
 ## Prepare a run
 
@@ -8,7 +8,7 @@ When working from a repository checkout, you can use the included example
 directly:
 
 ```bash
-qa-tool ingest examples/sample-run
+common-qa ingest examples/sample-run
 ```
 
 Alternatively, create your own artifact directory with this layout:
@@ -40,7 +40,7 @@ Use this minimal `store/run-001/metadata.json`:
 Ingest the artifact directory:
 
 ```bash
-qa-tool ingest store/run-001
+common-qa ingest store/run-001
 ```
 
 The first ingestion creates `runs.duckdb`, a `runs` table, and a `run_summary` table. Later invocations append rows and add columns for newly discovered metadata keys.
@@ -48,13 +48,13 @@ The first ingestion creates `runs.duckdb`, a `runs` table, and a `run_summary` t
 Use a different destination when needed:
 
 ```bash
-qa-tool ingest store/run-001 --database results/experiment.duckdb
+common-qa ingest store/run-001 --database results/experiment.duckdb
 ```
 
 ## Open the dashboard
 
 ```bash
-qa-tool serve
+common-qa serve
 ```
 
 Open <http://localhost:8501>. The Overview page reads the stored summary; analysis tabs load the detailed run rows when opened.
@@ -62,10 +62,10 @@ Open <http://localhost:8501>. The Overview page reads the stored summary; analys
 ## Create a report
 
 ```bash
-qa-tool report models h2 --metric density
+common-qa report models h2 --metric density
 ```
 
-The command prints a Rich table and writes interactive HTML plus CSV and Parquet files to `qa_tool_output/`.
+The command prints a Rich table and writes interactive HTML plus CSV and Parquet files to `common_qa_output/`.
 
 ## Next steps
 

@@ -10,17 +10,17 @@ uv sync --group dev --extra docs
 
 | Package | Responsibility |
 | --- | --- |
-| `qa_tool.core` | DuckDB loading, schema normalization, run aggregation, collection selection, comparisons, settings helpers, and Plotly figure builders. |
-| `qa_tool.webapp` | Streamlit-specific widgets, styling, navigation, artifact browsing, and download controls. |
-| `qa_tool.cli` | Rich Click command tree, Rich terminal tables, and file export orchestration. |
-| `qa_tool.ingest` | JSON/artifact ingestion, evolving DuckDB schema, and summary refresh. |
+| `common_qa.core` | DuckDB loading, schema normalization, run aggregation, collection selection, comparisons, settings helpers, and Plotly figure builders. |
+| `common_qa.webapp` | Streamlit-specific widgets, styling, navigation, artifact browsing, and download controls. |
+| `common_qa.cli` | Rich Click command tree, Rich terminal tables, and file export orchestration. |
+| `common_qa.ingest` | JSON/artifact ingestion, evolving DuckDB schema, and summary refresh. |
 
-Keep data calculations in `qa_tool.core` whenever they are useful to both the web and command-line interfaces.
+Keep data calculations in `common_qa.core` whenever they are useful to both the web and command-line interfaces.
 
 ## Repository layout
 
 ```text
-qa_tool/
+common_qa/
 ├── cli/       # Rich Click commands and terminal rendering
 ├── core/      # Shared queries, comparisons, plots, and settings
 ├── ingest/    # JSON and artifact ingestion
@@ -35,8 +35,8 @@ examples/      # Small inputs that can be run locally
 Format and lint all packages and tests:
 
 ```bash
-uv run ruff format qa_tool tests
-uv run ruff check qa_tool tests
+uv run ruff format common_qa tests
+uv run ruff check common_qa tests
 ```
 
 Run the focused test suite:
@@ -48,7 +48,7 @@ uv run pytest tests/cli tests/app tests/core tests/ingestion -o addopts=''
 Run the complete release check locally:
 
 ```bash
-uv run ruff check --diff
+uv run ruff check .
 uv run ruff format --check
 uv run pytest
 uv build
@@ -56,7 +56,7 @@ uv run twine check dist/*
 uv run mkdocs build --strict
 ```
 
-The default test command measures statement and branch coverage across the complete `qa_tool` package, including the Streamlit application. The build fails below 80% total coverage. HTML detail is written to `htmlcov/`, while `coverage.xml` is available for CI integrations.
+The default test command measures statement and branch coverage across the complete `common_qa` package, including the Streamlit application. The build fails below 80% total coverage. HTML detail is written to `htmlcov/`, while `coverage.xml` is available for CI integrations.
 
 ## Build documentation
 
@@ -93,3 +93,5 @@ Twine publishing through the configured `pypi` trusted-publishing environment
 is disabled unless the repository variable `PYPI_PUBLISH_ENABLED` is exactly
 `true`. Read the Docs is triggered after the release when
 `READTHEDOCS_API_KEY` is configured.
+
+The CI type check runs `uv run ty check common_qa` as an advisory check while existing diagnostics are addressed. Ruff, tests, and the strict documentation build remain required checks.

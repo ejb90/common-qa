@@ -5,7 +5,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 htmlcov/
+common_qa_output/
+common_qa_archive/
+common_qa_policies/
 qa_tool_output/
+qa_tool_archive/
+qa_tool_policies/
 runs.duckdb
 store/
 .DS_Store

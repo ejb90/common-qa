@@ -1,7 +1,7 @@
-site_name: QA Tool
+site_name: common-qa
 site_description: DuckDB-backed QA run ingestion, analysis, and visualisation.
-repo_url: https://github.com/ejb90/qa_tool
-repo_name: ejb90/qa_tool
+repo_url: https://github.com/ejb90/common-qa
+repo_name: ejb90/common-qa
 
 theme:
   name: material
@@ -41,7 +41,7 @@ extra_css:
   - stylesheets/extra.css
 
 nav:
-  - Overview: index.md
+  - Home: index.md
   - Getting started: getting-started.md
   - User guide:
       - Installation: installation.md
@@ -59,7 +59,7 @@ nav:
       - Production handoff: sysadmin-handoff.md
   - Examples:
       - Cookbook: examples/cookbook.md
-  - Python API:
+  - API reference:
       - Overview: api/index.md
       - Core library: api/core.md
       - Command-line interface: api/cli.md

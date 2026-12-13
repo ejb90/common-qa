@@ -1,7 +1,7 @@
 """Generate a reproducible synthetic DuckDB database for the dashboard.
 
 Run from the repository root with:
-    uv run python examples/generate_database.py --output /tmp/qa-tool-demo.duckdb
+    uv run python examples/generate_database.py --output /tmp/common-qa-demo.duckdb
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def generate_runs(
         age_seconds = rng.randrange(min(days, 7) * 86400) if index % 10 == 0 else rng.randrange(days * 86400)
         date = end - timedelta(seconds=age_seconds)
         version = VERSIONS[version_index]
-        uid = str(uuid5(NAMESPACE_URL, f"qa-tool-demo/{seed}/{index}"))
+        uid = str(uuid5(NAMESPACE_URL, f"common-qa-demo/{seed}/{index}"))
         # A separate random stream preserves the metric/anomaly generation sequence.
         failure_probability = (0.01, 0.025, 0.035, 0.015)[platform_index]
         if platform_index == 2 and age_seconds < 7 * 86400:
@@ -104,7 +104,7 @@ def write_database(runs: pd.DataFrame, output: Path, *, force: bool = False) -> 
     if output.exists() and not force:
         raise FileExistsError(f"Database already exists: {output}. Choose another output or pass --force.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".qa-tool-demo-", dir=output.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix=".common-qa-demo-", dir=output.parent) as temporary:
         staged = Path(temporary) / "runs.duckdb"
         with duckdb.connect(str(staged)) as connection:
             connection.register("generated_runs", runs)

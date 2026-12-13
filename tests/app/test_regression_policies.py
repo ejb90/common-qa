@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from qa_tool.core.archive import list_comparison_archives, verify_comparison_archive
-from qa_tool.core.gates import GatePolicy, parse_gate_policy
-from qa_tool.core.policies import read_policy_revision, save_policy_revision
-from qa_tool.webapp.views.regression_policies import policy_editor_rows, policy_from_editor
+from common_qa.core.archive import list_comparison_archives, verify_comparison_archive
+from common_qa.core.gates import GatePolicy, parse_gate_policy
+from common_qa.core.policies import read_policy_revision, save_policy_revision
+from common_qa.webapp.views.regression_policies import policy_editor_rows, policy_from_editor
 
 
 def policy() -> GatePolicy:
@@ -41,7 +41,7 @@ def run_editor(tmp_path: Path, *, complete: bool = True) -> AppTest:
     def script(root: str, complete: bool) -> None:
         import pandas as pd
 
-        from qa_tool.webapp.views.regression_policies import show_regression_policies
+        from common_qa.webapp.views.regression_policies import show_regression_policies
 
         runs = pd.DataFrame(
             {
@@ -90,7 +90,7 @@ def test_load_save_evaluate_and_preserve_policy(tmp_path: Path) -> None:
     assert any(link.label == "Open saved comparison" for link in app.get("link_button"))
 
     def saved_view(root: str) -> None:
-        from qa_tool.webapp.views.saved_comparisons import show_saved_comparisons
+        from common_qa.webapp.views.saved_comparisons import show_saved_comparisons
 
         show_saved_comparisons({"archive": {"search_paths": [root + "/archive"]}})
 

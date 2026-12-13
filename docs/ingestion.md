@@ -1,6 +1,6 @@
 # Data ingestion
 
-`qa-tool ingest` converts one JSON metadata object and its artifact location into a row in DuckDB. The artifact can be a directory or a `.tar`, `.tar.gz`, or `.tgz` archive. Ingestion creates the database on first use, evolves the `runs` schema when new keys appear, records the artifact path, and rebuilds `run_summary` after every insertion.
+`common-qa ingest` converts one JSON metadata object and its artifact location into a row in DuckDB. The artifact can be a directory or a `.tar`, `.tar.gz`, or `.tgz` archive. Ingestion creates the database on first use, evolves the `runs` schema when new keys appear, records the artifact path, and rebuilds `run_summary` after every insertion.
 
 ## Ingest one run
 
@@ -17,19 +17,19 @@ store/
 run:
 
 ```bash
-qa-tool ingest store/my-run
+common-qa ingest store/my-run
 ```
 
 The metadata path defaults to `<artifact_dir>/metadata.json`. Override it when the JSON lives elsewhere:
 
 ```bash
-qa-tool ingest store/my-run --metadata results/my-run.json
+common-qa ingest store/my-run --metadata results/my-run.json
 ```
 
 Choose a destination database explicitly:
 
 ```bash
-qa-tool ingest store/my-run --database results/experiment.duckdb
+common-qa ingest store/my-run --database results/experiment.duckdb
 ```
 
 Parent directories and the `.duckdb` file are created automatically.
@@ -39,17 +39,17 @@ Parent directories and the `.duckdb` file are created automatically.
 Pass an archive in place of the artifact directory:
 
 ```bash
-qa-tool ingest results/my-run.tar.gz
+common-qa ingest results/my-run.tar.gz
 ```
 
-The archive can contain nested directories. QA Tool uses its sole JSON member as metadata, or prefers a file named `metadata.json` when the archive also contains other JSON artifacts. The Parquet files do not need to be named or referenced by the metadata; recording the archive as the run's artifact location associates every file in it with that run.
+The archive can contain nested directories. common-qa uses its sole JSON member as metadata, or prefers a file named `metadata.json` when the archive also contains other JSON artifacts. The Parquet files do not need to be named or referenced by the metadata; recording the archive as the run's artifact location associates every file in it with that run.
 
 An explicit `--metadata` may also name a local JSON file outside the archive. If a local file and an archive member have the same path, the local file takes precedence.
 
 If an archive has several possible metadata JSON files and none is uniquely named `metadata.json`, select the member explicitly using its archive-relative path:
 
 ```bash
-qa-tool ingest results/my-run.tar.gz --metadata output/run.json
+common-qa ingest results/my-run.tar.gz --metadata output/run.json
 ```
 
 Ambiguous archives are rejected rather than choosing a JSON file arbitrarily. Metadata is read directly from the archive without extracting it during ingestion. The dashboard safely extracts the archive to a temporary location when you inspect the run's artifacts.
@@ -163,8 +163,8 @@ The defaults are `procs`, `wallclock`, `memory_hwm`, `user`, and `platform`.
 If wallclock values are stored in hours, set `wallclock_seconds_per_unit = 3600.0`.
 `memory_unit` labels the reported values; it does not convert them. `user`
 identifies the run owner supplied by the producer, not the web user or the
-operating-system account running QA Tool. See [Activity tabs](activity.md).
-The same field guidance is available with `qa-tool ingest --help`.
+operating-system account running common-qa. See [Activity tabs](activity.md).
+The same field guidance is available with `common-qa ingest --help`.
 
 ## Configure ingestion
 
@@ -201,7 +201,7 @@ mean_columns = ["density", "elapsed_seconds"]
 Apply it with:
 
 ```bash
-qa-tool ingest store/my-run --settings ingest.toml
+common-qa ingest store/my-run --settings ingest.toml
 ```
 
 An empty `include` list selects every top-level key. `exclude` removes selected keys. Each rename uses the output column on the left and source JSON key on the right.
@@ -210,11 +210,11 @@ An empty `include` list selects every top-level key. `exclude` removes selected 
 
 The default settings declare `date = "TIMESTAMP"`; existing text date columns are converted on ingestion when all stored values can be cast. Override the type explicitly if a different representation is required.
 
-The Python API accepts a metadata dictionary directly: `ingest_run(artifact_path, metadata_dict, settings)`, using settings from `qa_tool.ingest.settings.load_settings`. For multiple runs, use `ingest_runs` to reuse one connection and transaction and refresh the summary once:
+The Python API accepts a metadata dictionary directly: `ingest_run(artifact_path, metadata_dict, settings)`, using settings from `common_qa.ingest.settings.load_settings`. For multiple runs, use `ingest_runs` to reuse one connection and transaction and refresh the summary once:
 
 ```python
-from qa_tool.ingest import ingest_runs
-from qa_tool.ingest.settings import load_settings
+from common_qa.ingest import ingest_runs
+from common_qa.ingest.settings import load_settings
 
 settings = load_settings("ingest.toml")
 metadata_1 = {"uid": "1", "model": "model-a", "version": "v1", "date": "2026-01-01"}
@@ -251,7 +251,7 @@ The first row creates the `runs` table. For later rows, ingestion:
 Ordinary ingestion rejects a `uid` that already exists. If a previous ingestion left exactly one incomplete row, replace it with complete metadata using:
 
 ```bash
-qa-tool ingest store/recovered-run --force
+common-qa ingest store/recovered-run --force
 ```
 
 `--force` checks the stored row against the current `required` list and refuses to overwrite a complete run.
@@ -259,7 +259,7 @@ qa-tool ingest store/recovered-run --force
 To deliberately replace a complete run—or collapse several legacy duplicate rows into one validated row—use the stronger option:
 
 ```bash
-qa-tool ingest store/replacement-run --clobber
+common-qa ingest store/replacement-run --clobber
 ```
 
 `--clobber` deletes every row with the incoming UID, then inserts the replacement inside the same transaction. The replacement must still satisfy required-field and type validation. The option changes rows only; it preserves the existing table and its column types. `--force` and `--clobber` cannot be combined.
@@ -271,7 +271,7 @@ The command accepts one artifact directory or tar archive at a time. A shell loo
 ```bash
 for run_dir in store/*; do
   [ -f "$run_dir/metadata.json" ] || continue
-  qa-tool ingest "$run_dir"
+  common-qa ingest "$run_dir"
 done
 ```
 
@@ -283,7 +283,7 @@ For automated pipelines, stop on the first failed ingestion and publish the data
 - `--clobber` is the explicit destructive alternative: it deletes every existing row with the incoming UID and inserts the new validated row, even when the old run is complete. It does not bypass required-field or type validation, and it does not recreate the table schema. `--force` and `--clobber` are mutually exclusive.
 - Use one writer at a time. Do not let the dashboard or another job write the same DuckDB file concurrently.
 - Configure `[database].artifact_root` for every dashboard deployment and store artifact paths that resolve inside it. Relative database paths may be relative to the process working directory or to `artifact_root`, but their canonical target must remain beneath the configured root.
-- When modifying `runs` outside QA Tool, rebuild `run_summary` before relying on the Overview page.
+- When modifying `runs` outside common-qa, rebuild `run_summary` before relying on the Overview page.
 - For remote deployment, publish complete database-and-artifact snapshots rather than replacing a live database in place. See [Deployment](deployment.md).
 
 ## Run status for model failure trends

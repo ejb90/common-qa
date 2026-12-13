@@ -2,12 +2,12 @@
 
 ## Parser and dispatch
 
-::: qa_tool.cli.cli
+::: common_qa.cli.cli
 
 ## Command implementations
 
-::: qa_tool.cli.commands
+::: common_qa.cli.commands
 
 ## Rendering and export
 
-::: qa_tool.cli.rendering
+::: common_qa.cli.rendering

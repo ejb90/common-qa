@@ -169,6 +169,10 @@ venv.bak/
 /site
 
 # Local QA data and generated reports
+common_qa_output/
+common_qa_archive/
+common_qa_policies/
+# Historical local output remains excluded from version control.
 qa_tool_output/
 qa_tool_archive/
 qa_tool_policies/

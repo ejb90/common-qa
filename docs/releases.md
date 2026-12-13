@@ -1,13 +1,15 @@
 # Releases
 
-QA Tool is published as [`qa-tool`](https://pypi.org/project/qa-tool/) on PyPI and documented at [Read the Docs](https://qa-tool.readthedocs.io/).
+The distribution is named `common-qa`. Publication under the new name must be
+configured before installing it from PyPI. The current documentation is hosted
+on [GitHub Pages](https://ejb90.github.io/common-qa/).
 
 ## Publishing prerequisites
 
-Before the first release, configure the following services for the `ejb90/qa_tool` repository:
+Before the first release, configure the following services for the `ejb90/common-qa` repository:
 
-1. Create the `qa-tool` project on Read the Docs and connect the GitHub repository. Read the Docs reads the repository’s `.readthedocs.yaml` configuration and installs the `docs` optional dependency group.
-2. When PyPI publishing is ready to be enabled, create the `qa-tool` project or pending trusted publisher for this repository’s `Publish` workflow, using the `pypi` environment.
+1. Create the `common-qa` project on Read the Docs and connect the GitHub repository. Read the Docs reads the repository’s `.readthedocs.yaml` configuration and installs the `docs` optional dependency group.
+2. When PyPI publishing is ready to be enabled, create the `common-qa` project or pending trusted publisher for this repository’s `Publish` workflow, using the `pypi` environment.
 3. Create a GitHub environment named `pypi`; protect it according to the project’s release policy.
 4. Set the repository variable `PYPI_PUBLISH_ENABLED` to `true` only after the PyPI project and trusted publisher are ready. Publishing is deliberately disabled when this variable is absent or has any other value.
 5. Optionally add `READTHEDOCS_API_KEY` as a repository secret. This asks Read the Docs to rebuild `latest` after a successful GitHub release.
@@ -33,10 +35,10 @@ PyPI token is stored in GitHub.
 After publishing, verify the installed commands in a clean environment:
 
 ```bash
-uv tool install qa-tool
-qa-tool --help
-qa-tool ingest --help
-qa-tool doctor --help
-qa-tool serve --help
-qa-tool report --help
+uv tool install common-qa
+common-qa --help
+common-qa ingest --help
+common-qa doctor --help
+common-qa serve --help
+common-qa report --help
 ```

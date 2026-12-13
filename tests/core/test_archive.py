@@ -11,7 +11,7 @@ from zipfile import ZipFile
 import pandas as pd
 import pytest
 
-from qa_tool.core.archive import (
+from common_qa.core.archive import (
     ComparisonArchive,
     comparison_archive_zip,
     create_comparison_archive,
@@ -22,14 +22,14 @@ from qa_tool.core.archive import (
     local_artifact_paths,
     verify_comparison_archive,
 )
-from qa_tool.core.artifacts import ArtifactLimits
+from common_qa.core.artifacts import ArtifactLimits
 
 
 def test_archive_round_trip_includes_inputs_artifacts_and_checksums(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A snapshot is self-contained, discoverable, portable, and initially valid."""
-    monkeypatch.setattr("qa_tool.core.archive.getpass.getuser", lambda: "qa-user")
+    monkeypatch.setattr("common_qa.core.archive.getpass.getuser", lambda: "qa-user")
     artifact = tmp_path / "source-artifact"
     artifact.mkdir()
     (artifact / "series.csv").write_text("time,value\n0,1\n", encoding="utf-8")
@@ -269,7 +269,7 @@ def test_archive_format_choices_round_trip(tmp_path: Path, data_format: str, arc
     import tarfile
     from io import BytesIO
 
-    from qa_tool.core.archive import comparison_archive_bytes, read_archive_table
+    from common_qa.core.archive import comparison_archive_bytes, read_archive_table
 
     runs = pd.DataFrame(
         {

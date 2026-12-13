@@ -6,10 +6,10 @@ from pathlib import Path
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-from qa_tool.core.gates import parse_gate_policy
-from qa_tool.core.heatmaps import regression_cells
-from qa_tool.core.policies import save_policy_revision
-from qa_tool.webapp.heatmaps import regression_heatmap, version_order
+from common_qa.core.gates import parse_gate_policy
+from common_qa.core.heatmaps import regression_cells
+from common_qa.core.policies import save_policy_revision
+from common_qa.webapp.heatmaps import regression_heatmap, version_order
 
 
 def test_heatmap_values_labels_and_version_order() -> None:
@@ -41,7 +41,7 @@ def test_evidence_ui_uses_reference_samples_and_selected_versions(tmp_path: Path
     def script(root: str) -> None:
         import pandas as pd
 
-        from qa_tool.webapp.heatmaps import show_comparison_heatmap, show_model_evidence
+        from common_qa.webapp.heatmaps import show_comparison_heatmap, show_model_evidence
 
         runs = pd.DataFrame({"model": ["a"] * 6, "version": ["v1"] * 3 + ["v2"] * 3, "score": [1, 1, 1, 2, 2, 2]})
         settings = {"policies": {"save_path": root}}

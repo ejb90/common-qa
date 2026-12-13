@@ -1,31 +1,31 @@
 # Configuration
 
-QA Tool uses TOML overrides for the dashboard/analysis interfaces and a separate TOML file for ingestion. Both loaders merge an override into packaged defaults, so a settings file only needs to contain changed values.
+common-qa uses TOML overrides for the dashboard/analysis interfaces and a separate TOML file for ingestion. Both loaders merge an override into packaged defaults, so a settings file only needs to contain changed values.
 
 ## Dashboard and CLI settings
 
-The packaged defaults live in `qa_tool/webapp/default_settings.toml`. Supply an override in one of these ways:
+The packaged defaults live in `common_qa/webapp/default_settings.toml`. Supply an override in one of these ways:
 
 === "Web-app command"
 
     ```bash
-    qa-tool serve --settings settings.toml
+    common-qa serve --settings settings.toml
     ```
 
 === "Environment variable"
 
     ```bash
-    export QA_TOOL_SETTINGS=/path/to/settings.toml
-    qa-tool serve
+    export COMMON_QA_SETTINGS=/path/to/settings.toml
+    common-qa serve
     ```
 
 === "CLI command"
 
     ```bash
-    qa-tool report models h2 --settings settings.toml
+    common-qa report models h2 --settings settings.toml
     ```
 
-For the web app, an explicit `--settings` path takes precedence over `QA_TOOL_SETTINGS`. The CLI accepts `--settings` directly and does not read that environment variable. A CLI `--database` argument overrides the database path loaded from settings.
+For the web app, an explicit `--settings` path takes precedence over `COMMON_QA_SETTINGS`. The CLI accepts `--settings` directly and does not read that environment variable. A CLI `--database` argument overrides the database path loaded from settings.
 
 ## Common settings
 
@@ -63,8 +63,8 @@ run_detail = false
 height = 600
 
 [archive]
-save_path = "./qa_tool_archive"
-search_paths = ["./qa_tool_archive", "/shared/qa/comparisons"]
+save_path = "./common_qa_archive"
+search_paths = ["./common_qa_archive", "/shared/qa/comparisons"]
 
 [comparison.color_bounds]
 density = 0.1
@@ -117,7 +117,7 @@ Summary aggregations support `mean`, `min`, and `max`. Unknown metrics are ignor
 
 ### Comparison archive
 
-`[archive].save_path` is the single destination for newly created snapshots. It defaults to `qa_tool_archive` relative to the process working directory. CLI comparison commands use the same setting and can override it with `--archive-dir`.
+`[archive].save_path` is the single destination for newly created snapshots. It defaults to `common_qa_archive` relative to the process working directory. CLI comparison commands use the same setting and can override it with `--archive-dir`.
 
 In a hosted dashboard, trusted users can create snapshots from the comparison
 views. The service account therefore needs write access to `save_path`, even
@@ -129,21 +129,21 @@ but cannot ingest runs or modify DuckDB through the web application.
 
 Include `save_path` in `search_paths` so comparisons created by dashboard
 users appear in **Saved Comparisons**. The packaged defaults already use the
-same `qa_tool_archive` location for both settings.
+same `common_qa_archive` location for both settings.
 
 `save_path` must be writable wherever snapshots are created; entries in `search_paths` only need to be readable. Put important archives on persistent, backed-up storage and mount the required paths into containers separately from the artifact store. See [Comparison archives](comparison-archives.md).
 
 Every user who can access the dashboard can browse snapshots found in
-`search_paths`; QA Tool does not provide private comparison lists or per-user
+`search_paths`; common-qa does not provide private comparison lists or per-user
 archive permissions. The manifest records the service's operating-system
 account as `created_by`, not the identity of the web user who saved it.
 
 ## Ingestion settings
 
-Ingestion starts from `qa_tool/ingest/default_settings.toml` and accepts an override with `--settings`:
+Ingestion starts from `common_qa/ingest/default_settings.toml` and accepts an override with `--settings`:
 
 ```bash
-qa-tool ingest store/my-run --settings ingest.toml
+common-qa ingest store/my-run --settings ingest.toml
 ```
 
 The ingestion file controls the destination tables, selected JSON keys, renames, authoritative column types, artifact-column name, and stored summary. See [Data ingestion](ingestion.md#configure-ingestion) for a complete example.
@@ -155,7 +155,7 @@ The ingestion file controls the destination tables, selected JSON keys, renames,
 ### Regression policies
 
 `[policies].save_path` is the shared directory for named, immutable TOML
-policy revisions. It defaults to `qa_tool_policies` relative to the service
+policy revisions. It defaults to `common_qa_policies` relative to the service
 working directory. Give the service write access and use persistent storage
 when running in a container. Policies are shared by all dashboard users.
 Set `[tabs].regression_policies = false` to hide the editor. See

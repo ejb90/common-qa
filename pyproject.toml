@@ -1,7 +1,7 @@
 [project]
-name = "qa-tool"
+name = "common-qa"
 version = "0.9.0"
-description = "Simple QA/regression web UI from database info."
+description = "Run ingestion, comparison, and regression checks for scientific workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
@@ -33,13 +33,13 @@ dependencies = [
     "pyarrow>=24.0.0",
     "rich>=15.0.0",
     "rich-click>=1.8.0",
-    "streamlit>=1.58.0",
 ]
 
 [project.scripts]
-qa-tool = "qa_tool.cli.cli:cli"
+common-qa = "common_qa.cli.cli:cli"
 
 [project.optional-dependencies]
+web = ["streamlit>=1.58.0"]
 docs = [
     "mkdocs>=1.6,<2",
     "mkdocs-material>=9.5,<9.7",
@@ -58,8 +58,8 @@ build-backend = "hatchling.build"
 [tool.hatch.build]
 skip-excluded-dirs = true
 exclude = [
-    "/qa_tool_output/**",
-    "/qa_tool_archive/**",
+    "/common_qa_output/**",
+    "/common_qa_archive/**",
     "/results.duckdb",
     "/runs.duckdb",
     "/store/**",
@@ -67,10 +67,10 @@ exclude = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ejb90/qa_tool"
-Repository = "https://github.com/ejb90/qa_tool"
-Documentation = "https://qa-tool.readthedocs.io/"
-Changelog = "https://github.com/ejb90/qa_tool/releases"
+Homepage = "https://github.com/ejb90/common-qa"
+Repository = "https://github.com/ejb90/common-qa"
+Documentation = "https://ejb90.github.io/common-qa/"
+Changelog = "https://github.com/ejb90/common-qa/releases"
 
 [dependency-groups]
 dev = [
@@ -78,10 +78,11 @@ dev = [
     "pytest-cov>=7.0",
     "ruff>=0.14",
     "twine>=6.0",
+    "ty>=1.1,<2",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["qa_tool"]
+packages = ["common_qa"]
 
 [tool.ruff]
 # Target modern Python
@@ -146,7 +147,7 @@ addopts = [
     "--strict-markers",
     "--strict-config",
     "--tb=short",
-    "--cov=qa_tool",
+    "--cov=common_qa",
     "--cov-branch",
     "--cov-report=xml",
     "--cov-report=term",

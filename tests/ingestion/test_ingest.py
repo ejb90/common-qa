@@ -10,9 +10,9 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from qa_tool.cli.cli import main as qa_tool_main
-from qa_tool.ingest.core import ingest_run
-from qa_tool.ingest.settings import load_settings
+from common_qa.cli.cli import main as common_qa_main
+from common_qa.ingest.core import ingest_run
+from common_qa.ingest.settings import load_settings
 
 
 def write_artifact(tmp_path: Path, name: str, metadata: dict[str, object]) -> Path:
@@ -616,7 +616,7 @@ def test_unified_cli_uses_default_metadata_location(
         ),
         encoding="utf-8",
     )
-    qa_tool_main(["ingest", str(artifact_dir), "--settings", str(settings_path)])
+    common_qa_main(["ingest", str(artifact_dir), "--settings", str(settings_path)])
 
     output = capsys.readouterr().out
     assert "Ingested" in output
@@ -627,7 +627,7 @@ def test_unified_cli_uses_default_metadata_location(
 
 
 def test_unified_cli_ingests_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """The generic qa-tool entry point exposes ingestion as a subcommand."""
+    """The generic common-qa entry point exposes ingestion as a subcommand."""
     artifact_dir = write_artifact(
         tmp_path,
         "unified-run",
@@ -641,7 +641,7 @@ def test_unified_cli_ingests_run(tmp_path: Path, capsys: pytest.CaptureFixture[s
     )
     database_path = tmp_path / "unified.duckdb"
 
-    qa_tool_main(["ingest", str(artifact_dir), "--database", str(database_path)])
+    common_qa_main(["ingest", str(artifact_dir), "--database", str(database_path)])
 
     assert "Ingested run" in capsys.readouterr().out
     with duckdb.connect(str(database_path), read_only=True) as database:
@@ -683,7 +683,7 @@ def test_unified_cli_does_not_warn_for_fully_configured_types(
         encoding="utf-8",
     )
 
-    qa_tool_main(["ingest", str(artifact_dir), "--settings", str(settings_path)])
+    common_qa_main(["ingest", str(artifact_dir), "--settings", str(settings_path)])
 
     output = capsys.readouterr().out
     assert "Ingested run" in output
@@ -710,7 +710,7 @@ def test_unified_cli_ingests_tar_gz(tmp_path: Path, capsys: pytest.CaptureFixtur
     )
     database_path = tmp_path / "archive-cli.duckdb"
 
-    qa_tool_main(["ingest", str(archive_path), "--database", str(database_path)])
+    common_qa_main(["ingest", str(archive_path), "--database", str(database_path)])
 
     assert "Ingested run" in capsys.readouterr().out
     with duckdb.connect(str(database_path), read_only=True) as database:
@@ -742,7 +742,7 @@ def test_cli_database_option_overrides_toml_destination(
         "\n".join(["[database]", f'path = "{configured_database}"']),
         encoding="utf-8",
     )
-    qa_tool_main(
+    common_qa_main(
         [
             "ingest",
             str(artifact_dir),
@@ -789,7 +789,7 @@ def test_batch_ingestion_evolves_schema_and_refreshes_summary_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Batches keep per-row schema behavior while refreshing after the complete transaction."""
-    from qa_tool.ingest import core, ingest_runs
+    from common_qa.ingest import core, ingest_runs
 
     settings = temporary_settings(tmp_path)
     artifact = tmp_path / "artifacts"
@@ -818,7 +818,7 @@ def test_batch_ingestion_evolves_schema_and_refreshes_summary_once(
 
 def test_batch_failure_rolls_back_rows_schema_and_summary(tmp_path: Path) -> None:
     """A duplicate inside a batch leaves existing data and its summary unchanged."""
-    from qa_tool.ingest import ingest_runs
+    from common_qa.ingest import ingest_runs
 
     settings = temporary_settings(tmp_path)
     artifact = tmp_path / "artifacts"
@@ -834,7 +834,7 @@ def test_batch_failure_rolls_back_rows_schema_and_summary(tmp_path: Path) -> Non
 
 def test_batch_generator_and_clobber_follow_input_order(tmp_path: Path) -> None:
     """Clobber applies to earlier entries in the same generator as well as stored rows."""
-    from qa_tool.ingest import ingest_runs
+    from common_qa.ingest import ingest_runs
 
     settings = temporary_settings(tmp_path)
     artifact = tmp_path / "artifacts"

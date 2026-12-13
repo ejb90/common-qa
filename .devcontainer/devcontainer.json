@@ -6,7 +6,7 @@
     "codespaces": {
       "openFiles": [
         "README.md",
-        "qa_tool_webapp/app.py"
+        "common_qa_webapp/app.py"
       ]
     },
     "vscode": {
@@ -17,9 +17,9 @@
       ]
     }
   },
-  "updateContentCommand": "uv sync --group dev",
+  "updateContentCommand": "uv sync --group dev --extra web",
   "postAttachCommand": {
-    "server": "uv run qa-tool webapp"
+    "server": "uv run common-qa webapp"
   },
   "portsAttributes": {
     "8501": {

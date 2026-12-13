@@ -9,7 +9,7 @@ A snapshot records the selected inputs as well as the calculated answer. It can 
 Each comparison is written atomically to a uniquely named directory:
 
 ```text
-qa_tool_archive/
+common_qa_archive/
 └── 20261121T143022Z_versions_v1.0.0_to_v2.0.0_a8c41f92de10/
     ├── manifest.json
     ├── runs.parquet
@@ -23,12 +23,12 @@ qa_tool_archive/
 
 | File | Purpose |
 | --- | --- |
-| `manifest.json` | Snapshot ID, UTC creation time, creating OS user, schema and QA Tool versions, comparison type, labels, run UIDs, metrics, selection parameters, and file inventory. |
+| `manifest.json` | Snapshot ID, UTC creation time, creating OS user, schema and common-qa versions, comparison type, labels, run UIDs, metrics, selection parameters, and file inventory. |
 | `runs.parquet` | Complete database rows used as the base and test inputs. `comparison_role` identifies the side. |
 | `comparison.parquet` | Typed calculated result table for exact programmatic reuse. |
 | `report.html` | Standalone human-readable report with Plotly embedded; it does not require a network connection or the live database. |
 | `checksums.sha256` | SHA-256 digest for every recorded file, including captured artifacts. |
-| `gate-policy.toml` | Exact policy evaluated by a `qa-tool check` command; present only for gate snapshots. |
+| `gate-policy.toml` | Exact policy evaluated by a `common-qa check` command; present only for gate snapshots. |
 | `gate-results.xml` | Standard JUnit XML produced by the gate; present only for gate snapshots. |
 
 Aggregate version, model, and collection comparisons are fully reproducible from their recorded run rows. A run-to-run snapshot created by either interface also copies each resolved local artifact directory. Remote object-store artifacts are not downloaded automatically; their original reference remains in the recorded run row.
@@ -59,10 +59,10 @@ CLI comparisons accept `--archive-format tar.gz|zip` and
 `--data-format parquet|json|csv|all`, overriding the TOML defaults:
 
 ```bash
-qa-tool compare versions v1.0.0 v2.0.0 --data-format all --archive-format tar.gz
-qa-tool archive export SNAPSHOT_ID --output comparison.tar.gz
-qa-tool archive export SNAPSHOT_ID --output comparison.zip
-qa-tool archive export SNAPSHOT_ID --output comparison.html
+common-qa compare versions v1.0.0 v2.0.0 --data-format all --archive-format tar.gz
+common-qa archive export SNAPSHOT_ID --output comparison.tar.gz
+common-qa archive export SNAPSHOT_ID --output comparison.zip
+common-qa archive export SNAPSHOT_ID --output comparison.html
 ```
 
 `archive export --format` explicitly selects `tar.gz`, `zip`, or `html`;
@@ -75,16 +75,16 @@ formats already recorded in the immutable snapshot.
 Comparison snapshots are the standard CLI comparison output:
 
 ```bash
-qa-tool compare versions v1.0.0 v2.0.0
-qa-tool compare models --base h2 --test co2
-qa-tool compare collections --field git_branch --base main --test release
-qa-tool compare runs run-001 run-002
+common-qa compare versions v1.0.0 v2.0.0
+common-qa compare models --base h2 --test co2
+common-qa compare collections --field git_branch --base main --test release
+common-qa compare runs run-001 run-002
 ```
 
 Use `--archive-dir` to choose another store and `--metric` to restrict the recorded calculation:
 
 ```bash
-qa-tool compare versions v1.0.0 v2.0.0 \
+common-qa compare versions v1.0.0 v2.0.0 \
   --metric density \
   --archive-dir /shared/qa/comparisons
 ```
@@ -96,18 +96,18 @@ qa-tool compare versions v1.0.0 v2.0.0 \
     Create a snapshot in a shared archive, copy its printed ID, and verify it before handing the result to another user:
 
     ```bash
-    qa-tool compare versions v1.8.0 v1.9.0 \
+    common-qa compare versions v1.8.0 v1.9.0 \
       --metric density \
       --archive-dir /shared/qa/comparisons
 
-    qa-tool archive verify SNAPSHOT_ID \
+    common-qa archive verify SNAPSHOT_ID \
       --archive-dir /shared/qa/comparisons
     ```
 
     The recipient can open the corresponding **Saved Comparisons** entry in the web app or recover the self-contained report without access to the original DuckDB database:
 
     ```bash
-    qa-tool archive export SNAPSHOT_ID \
+    common-qa archive export SNAPSHOT_ID \
       --archive-dir /shared/qa/comparisons \
       --output v1.8.0-to-v1.9.0.html
     ```
@@ -115,10 +115,10 @@ qa-tool compare versions v1.0.0 v2.0.0 \
 ## Find, verify, and recover snapshots
 
 ```bash
-qa-tool archive list
-qa-tool archive show a8c41f
-qa-tool archive verify a8c41f
-qa-tool archive export a8c41f --output recovered-report.html
+common-qa archive list
+common-qa archive show a8c41f
+common-qa archive verify a8c41f
+common-qa archive export a8c41f --output recovered-report.html
 ```
 
 Snapshot IDs may be shortened to any unique leading prefix. `verify` recalculates every digest and fails if a recorded file is missing or changed. `export` copies the stored standalone report and refuses to replace an existing file unless `--force` is supplied.
@@ -133,7 +133,7 @@ Opening the link selects the Saved Comparisons tab and snapshot automatically. A
 
 ??? tip "What to inspect when a verification fails"
 
-    Run `qa-tool archive show SNAPSHOT_ID` to confirm the expected archive and source labels, then rerun `verify` against each configured archive root. A missing file usually indicates an incomplete copy; a checksum mismatch means a recorded file changed after the snapshot was created. Restore the whole snapshot directory from an authoritative backup rather than replacing individual files.
+    Run `common-qa archive show SNAPSHOT_ID` to confirm the expected archive and source labels, then rerun `verify` against each configured archive root. A missing file usually indicates an incomplete copy; a checksum mismatch means a recorded file changed after the snapshot was created. Restore the whole snapshot directory from an authoritative backup rather than replacing individual files.
 
 The archive locations are deliberately asymmetric:
 
@@ -141,8 +141,8 @@ The archive locations are deliberately asymmetric:
 [archive]
 archive_format = "tar.gz"  # tar.gz or zip
 data_format = "parquet"    # parquet, json, csv, or all
-save_path = "./qa_tool_archive"
-search_paths = ["./qa_tool_archive", "/shared/qa/comparisons"]
+save_path = "./common_qa_archive"
+search_paths = ["./common_qa_archive", "/shared/qa/comparisons"]
 ```
 
 Only `save_path` receives new comparisons. Saved Comparisons merges every readable `search_paths` entry, using their configured order when the same snapshot has been copied to multiple locations. CLI `archive` commands use the same list when given `--settings`; repeat `--archive-dir` to override it for one invocation.

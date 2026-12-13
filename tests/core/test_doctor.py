@@ -7,9 +7,9 @@ from pathlib import Path
 
 import duckdb
 
-from qa_tool.core.doctor import inspect_database
-from qa_tool.ingest.core import ingest_run
-from qa_tool.ingest.settings import load_settings
+from common_qa.core.doctor import inspect_database
+from common_qa.ingest.core import ingest_run
+from common_qa.ingest.settings import load_settings
 
 
 def dashboard_settings(model: str = "model", version: str = "version") -> dict[str, object]:

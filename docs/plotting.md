@@ -1,6 +1,6 @@
 # Plots and exports
 
-QA Tool uses Plotly for both the web application and command-line figures. The web application displays figures interactively; CLI report commands can save each figure together with the data and aggregate table used to create it. Comparison commands instead create a complete [comparison archive](comparison-archives.md).
+common-qa uses Plotly for both the web application and command-line figures. The web application displays figures interactively; CLI report commands can save each figure together with the data and aggregate table used to create it. Comparison commands instead create a complete [comparison archive](comparison-archives.md).
 
 ## Available plots
 
@@ -25,7 +25,7 @@ The `report models`, `report versions`, and `report breakdown` commands accept r
 | `html` | Interactive Plotly page using the Plotly CDN. | Yes |
 | `csv` | Raw plot data and displayed aggregate table. | Yes |
 | `parquet` | Raw plot data and displayed aggregate table. | Yes |
-| `png` | Static Plotly image rendered by Kaleido. | Requires `qa-tool[png]` |
+| `png` | Static Plotly image rendered by Kaleido. | Requires `common-qa[png]` |
 
 The default is:
 
@@ -37,21 +37,21 @@ Examples:
 
 ```bash
 # Interactive plot and portable tables
-qa-tool report models h2 --metric density --format html --format csv
+common-qa report models h2 --metric density --format html --format csv
 
 # Data only
-qa-tool report versions v1.0.0 v2.0.0 --format csv --format parquet
+common-qa report versions v1.0.0 v2.0.0 --format csv --format parquet
 
 # Static image plus the displayed table
-qa-tool report breakdown --by model --metric density --format png --format csv
+common-qa report breakdown --by model --metric density --format png --format csv
 ```
 
 ## File layout
 
-Files are written to `qa_tool_output/` unless `--output-dir` is supplied. For a plot named `model_h2_density`, selected formats produce:
+Files are written to `common_qa_output/` unless `--output-dir` is supplied. For a plot named `model_h2_density`, selected formats produce:
 
 ```text
-qa_tool_output/
+common_qa_output/
 ├── model_h2_density.html
 ├── model_h2_density.png
 ├── model_h2_density.csv
@@ -65,7 +65,7 @@ The un-suffixed CSV or Parquet file contains the figure's source rows. The `_tab
 Reports always print either the generated filename or a concise file-count and destination summary. Use the top-level `--verbose` option to list every generated path:
 
 ```bash
-qa-tool --verbose report models h2 --metric density
+common-qa --verbose report models h2 --metric density
 ```
 
 ## Enable PNG output
@@ -73,12 +73,12 @@ qa-tool --verbose report models h2 --metric density
 Install the optional dependencies before requesting PNG:
 
 ```bash
-python -m pip install "qa-tool[png]"
+python -m pip install "common-qa[png]"
 # or, in a checkout
 uv sync --extra png
 ```
 
-Kaleido requires a compatible Chrome or Chromium browser. If the extra is missing, QA Tool stops before loading the database and prints the installation commands. If Kaleido cannot use a browser, the command reports that rendering failure rather than silently omitting the requested file.
+Kaleido requires a compatible Chrome or Chromium browser. If the extra is missing, common-qa stops before loading the database and prints the installation commands. If Kaleido cannot use a browser, the command reports that rendering failure rather than silently omitting the requested file.
 
 ## Web plots
 

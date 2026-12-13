@@ -7,7 +7,7 @@ import math
 import pandas as pd
 import pytest
 
-from qa_tool.core.comparisons import (
+from common_qa.core.comparisons import (
     build_collection_comparison,
     build_collection_metric_deltas,
     build_model_comparison,

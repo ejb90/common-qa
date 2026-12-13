@@ -7,7 +7,7 @@ import duckdb
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from qa_tool.webapp.sharing import MAX_LINK_BYTES, load_view, save_view
+from common_qa.webapp.sharing import MAX_LINK_BYTES, load_view, save_view
 
 
 def test_shared_view_ids_are_stable_and_verified(tmp_path: Path) -> None:
@@ -36,7 +36,7 @@ def test_shared_view_ids_are_stable_and_verified(tmp_path: Path) -> None:
 
 def dashboard(settings_path: str) -> None:
     """Run the real dashboard with isolated storage."""
-    from qa_tool.webapp.app import main
+    from common_qa.webapp.app import main
 
     main(settings_path)
 

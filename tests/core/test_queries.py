@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from packaging.version import InvalidVersion
 
-from qa_tool.core.queries import (
+from common_qa.core.queries import (
     aggregate_runs,
     metric_columns,
     model_mean_cdf_data,

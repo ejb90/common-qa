@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions are welcome. QA Tool uses uv for dependency management, Ruff for linting and formatting, Pytest for tests, and MkDocs for documentation.
+Contributions are welcome. common-qa uses uv for dependency management, Ruff for linting and formatting, Pytest for tests, and MkDocs for documentation.
 
 ## Setup
 
@@ -22,7 +22,7 @@ uv run mkdocs build --strict
 ```
 
 CI also installs the built wheel into a clean environment and invokes
-`qa-tool --version`, `qa-tool --help`, and `qa-tool doctor --help`. Tagged
+`common-qa --version`, `common-qa --help`, and `common-qa doctor --help`. Tagged
 releases run the same reusable validation workflow and publish the already
 validated distributions as GitHub Release assets rather than rebuilding them.
 PyPI upload remains disabled until the repository variable

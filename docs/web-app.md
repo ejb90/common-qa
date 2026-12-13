@@ -3,7 +3,7 @@
 Run the dashboard with:
 
 ```bash
-qa-tool serve
+common-qa serve
 ```
 
 ## Hosted example
@@ -18,7 +18,7 @@ Open each linked view to explore it interactively.
 
 ## Trust and access model
 
-QA Tool is intended for trusted local or internal networks. An administrator
+common-qa is intended for trusted local or internal networks. An administrator
 or controlled CI job owns the settings, starts the service, runs ingestion,
 and publishes the DuckDB database and artifacts. Dashboard users do not run
 ingestion and the web application does not write to the runs database.
@@ -28,7 +28,7 @@ per-user authorization. Restrict access through network placement and, where
 the internal environment requires individual authentication, an external
 reverse proxy or access gateway. A deployment that is reachable across an
 untrusted network must add TLS and authentication at that boundary; exposing
-QA Tool directly to the public internet is outside the supported trust model.
+common-qa directly to the public internet is outside the supported trust model.
 
 Trusted dashboard users can inspect the configured run data and artifacts,
 perform comparisons, save regression policy revisions to `[policies].save_path`,
@@ -45,11 +45,11 @@ Build the image from the repository root, then mount the DuckDB database and
 artifact directory into the paths configured by the default settings:
 
 ```bash
-docker build -t qa-tool .
+docker build -t common-qa .
 docker run --rm -p 8501:8501 \
   -v "$PWD/runs.duckdb:/app/runs.duckdb" \
   -v "$PWD/store:/app/store:ro" \
-  qa-tool
+  common-qa
 ```
 
 The dashboard is available at <http://localhost:8501>. `runs.duckdb` is
@@ -63,7 +63,7 @@ Organizations using Harbor can point the build at an internal mirrored image:
 ```bash
 docker build \
   --build-arg BASE_IMAGE=harbor.example.com/base/uv:python3.13-bookworm-slim \
-  -t qa-tool .
+  -t common-qa .
 ```
 
 Use the Harbor repository and tag supplied by your organization in place of
@@ -74,15 +74,15 @@ the example path.
 Pass a settings override as usual:
 
 ```bash
-qa-tool serve --settings settings.toml
+common-qa serve --settings settings.toml
 ```
 
-See [Configuration](configuration.md) for database paths, column mappings, enabled tabs, summaries, and plot sizing. Additional Streamlit arguments can be passed after `--`, for example `qa-tool serve -- --server.port=8600`.
+See [Configuration](configuration.md) for database paths, column mappings, enabled tabs, summaries, and plot sizing. Additional Streamlit arguments can be passed after `--`, for example `common-qa serve -- --server.port=8600`.
 
 Pickle artifact previews are disabled by default because deserializing a pickle can execute arbitrary Python code on the dashboard server. For a local dashboard containing only artifacts you trust, enable them explicitly:
 
 ```bash
-qa-tool serve --allow-unsafe-pickle
+common-qa serve --allow-unsafe-pickle
 ```
 
 The option forces Streamlit to bind to `127.0.0.1` and rejects an explicitly public server address. Do not use it for a hosted or shared dashboard. Without it, pickle artifacts can be downloaded but are never loaded by the web application.
@@ -180,7 +180,7 @@ The three comparison pages include a collapsed **Preserve this comparison** sect
 After saving, download the complete snapshot as a ZIP or open **Saved Comparisons** to verify and inspect it. The browser address is updated to a durable link such as `https://qa.example.org/?view=saved_comparisons&comparison=a8c41f92de10`; opening that link selects the Saved Comparisons tab and snapshot automatically. Copy the address to share the result with another trusted user of the hosted app. The shorter form containing only `?comparison=...` also works.
 
 The snapshot's `created_by` value is the operating-system account running the
-QA Tool service. Because QA Tool does not identify web users, this field does
+common-qa service. Because common-qa does not identify web users, this field does
 not identify the individual who clicked **Save comparison**. Use an external
 authenticated proxy with access logs if individual attribution is required.
 

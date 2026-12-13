@@ -1,4 +1,4 @@
-"""Integration tests for the Rich QA Tool command-line interface."""
+"""Integration tests for the Rich common-qa command-line interface."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import duckdb
 import pytest
 from junitparser import JUnitXml
 
-from qa_tool.cli.cli import main
+from common_qa.cli.cli import main
 
 
 @pytest.fixture
@@ -149,7 +149,7 @@ def test_serve_forwards_settings_and_streamlit_arguments(tmp_path: Path, monkeyp
         captured_arguments.extend(arguments)
         return 0
 
-    monkeypatch.setattr("qa_tool.cli.cli.launch_webapp", fake_launch)
+    monkeypatch.setattr("common_qa.cli.cli.launch_webapp", fake_launch)
 
     main(
         [
@@ -174,7 +174,7 @@ def test_serve_forwards_settings_and_streamlit_arguments(tmp_path: Path, monkeyp
 
 def test_serve_restricts_unsafe_pickle_to_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
     """Unsafe pickle rendering cannot be launched on a public bind address."""
-    monkeypatch.setattr("qa_tool.cli.cli.launch_webapp", lambda _: 0)
+    monkeypatch.setattr("common_qa.cli.cli.launch_webapp", lambda _: 0)
 
     with pytest.raises(SystemExit, match="1"):
         main(["serve", "--allow-unsafe-pickle", "--", "--server.address=0.0.0.0"])
@@ -210,7 +210,7 @@ def test_png_request_reports_missing_optional_dependencies(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """An explicit PNG request fails early with installation instructions."""
-    monkeypatch.setattr("qa_tool.cli.rendering.find_spec", lambda _name: None)
+    monkeypatch.setattr("common_qa.cli.rendering.find_spec", lambda _name: None)
 
     with pytest.raises(SystemExit, match="1"):
         main(
@@ -228,7 +228,7 @@ def test_png_request_reports_missing_optional_dependencies(
         )
 
     captured = capsys.readouterr()
-    assert "qa-tool[png]" in captured.out + captured.err
+    assert "common-qa[png]" in captured.out + captured.err
 
 
 def test_models_report_prints_table_and_writes_plot(
@@ -690,7 +690,7 @@ def test_comparison_format_flags_and_portable_export(database_path: Path, tmp_pa
     import tarfile
     from zipfile import ZipFile
 
-    from qa_tool.core.archive import list_comparison_archives
+    from common_qa.core.archive import list_comparison_archives
 
     root = tmp_path / "archive"
     settings = tmp_path / "analysis.toml"

@@ -46,7 +46,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install release tooling
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
 
       - name: Download validated distributions
         uses: actions/download-artifact@v8
@@ -71,4 +71,4 @@ jobs:
         run: |
           curl --fail --request POST \
             --header "Authorization: Token ${READTHEDOCS_API_KEY}" \
-            https://readthedocs.org/api/v3/projects/qa-tool/versions/latest/builds/
+            https://readthedocs.org/api/v3/projects/common-qa/versions/latest/builds/

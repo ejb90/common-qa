@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from qa_tool.core.archive import list_comparison_archives
+from common_qa.core.archive import list_comparison_archives
 
 
 def archive_page(root: str) -> None:
@@ -14,8 +14,8 @@ def archive_page(root: str) -> None:
     import pandas as pd
     import streamlit as st
 
-    from qa_tool.webapp.exports import show_comparison_archive_controls
-    from qa_tool.webapp.views.saved_comparisons import show_saved_comparisons
+    from common_qa.webapp.exports import show_comparison_archive_controls
+    from common_qa.webapp.views.saved_comparisons import show_saved_comparisons
 
     settings = {"archive": {"save_path": root, "search_paths": [root]}}
     if st.query_params.get("view") == "saved_comparisons":

@@ -2,12 +2,12 @@
 
 ## Public package
 
-::: qa_tool.ingest
+::: common_qa.ingest
 
 ## Settings
 
-::: qa_tool.ingest.settings
+::: common_qa.ingest.settings
 
 ## Core ingestion operations
 
-::: qa_tool.ingest.core
+::: common_qa.ingest.core

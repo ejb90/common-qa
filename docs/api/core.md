@@ -2,32 +2,32 @@
 
 ## Package exports
 
-::: qa_tool.core
+::: common_qa.core
 
 ## Queries and selections
 
-::: qa_tool.core.queries
+::: common_qa.core.queries
 
 ## Database inspection
 
-::: qa_tool.core.doctor
+::: common_qa.core.doctor
 
 ## Comparisons
 
-::: qa_tool.core.comparisons
+::: common_qa.core.comparisons
 
 ## Regression gates
 
-::: qa_tool.core.gates
+::: common_qa.core.gates
 
 ## Comparison archives
 
-::: qa_tool.core.archive
+::: common_qa.core.archive
 
 ## Plot builders
 
-::: qa_tool.core.plots
+::: common_qa.core.plots
 
 ## Settings helpers
 
-::: qa_tool.core.settings
+::: common_qa.core.settings

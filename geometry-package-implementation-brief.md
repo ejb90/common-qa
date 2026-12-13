@@ -8,7 +8,7 @@ The public API should look like ordinary geometry code: `Line`, `Circle`, `Sheet
 
 Use existing geometry engines for geometric computation. Start with build123d/OpenCASCADE and a Gmsh meshing route. Keep the model definition independent of native handles. Investigate COMPAS before duplicating its backend abstraction, but do not assume its evaluated BRep abstraction preserves the intended construction recipe.
 
-This is an implementation specification, not an existing implementation. Examples importing `geometry` describe the proposed package. Native build123d examples are labelled explicitly. Package name is provisional. Do not add this unrelated package to the current qa_tool application merely because that repository is open.
+This is an implementation specification, not an existing implementation. Examples importing `geometry` describe the proposed package. Native build123d examples are labelled explicitly. Package name is provisional. Do not add this unrelated package to the current common_qa application merely because that repository is open.
 
 ## 2. Native capabilities versus proposed features
 

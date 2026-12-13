@@ -1,6 +1,6 @@
 # Regression gates
 
-Regression gates turn an existing QA Tool comparison into a versioned CI
+Regression gates turn an existing common-qa comparison into a versioned CI
 policy. Every invocation emits standard JUnit XML, preserves the selected run
 rows and evaluated policy in a comparison snapshot, and returns an exit code
 that distinguishes a regression from an invalid invocation.
@@ -48,7 +48,7 @@ save_path = "/shared/qa/policies"
 regression_policies = true
 ```
 
-The default directory is `qa_tool_policies` relative to the service working
+The default directory is `common_qa_policies` relative to the service working
 directory. The service needs write access to save revisions. All dashboard
 users share these policies under the existing trust model; there are no
 per-user policy permissions. Use persistent, backed-up storage and mount this
@@ -107,7 +107,7 @@ The selected collections must still have at least one model in common.
 Gate two versions:
 
 ```bash
-qa-tool check versions v1.0.0 v2.0.0 \
+common-qa check versions v1.0.0 v2.0.0 \
   --policy regression-policy.toml \
   --output regression.xml
 ```
@@ -115,7 +115,7 @@ qa-tool check versions v1.0.0 v2.0.0 \
 Gate aggregate model groups:
 
 ```bash
-qa-tool check models \
+common-qa check models \
   --base h2 --base he \
   --test co2 --test ar \
   --policy regression-policy.toml \
@@ -125,7 +125,7 @@ qa-tool check models \
 Gate collections selected by any run field:
 
 ```bash
-qa-tool check collections \
+common-qa check collections \
   --field git_branch \
   --base main \
   --test candidate \
@@ -135,7 +135,7 @@ qa-tool check collections \
 ```
 
 The collection command supports the same `exact`, `starts-with`, `contains`,
-`regex`, and `non-empty` matching modes as `qa-tool compare collections`.
+`regex`, and `non-empty` matching modes as `common-qa compare collections`.
 
 If `--output` is omitted, clean JUnit XML is written to standard output and
 archive diagnostics are written to standard error. Output files are written
@@ -175,10 +175,10 @@ snapshot even when the policy fails, then propagates the gate's exit code:
   shell: bash
   run: |
     set +e
-    qa-tool check versions v1.0.0 v2.0.0 \
+    common-qa check versions v1.0.0 v2.0.0 \
       --policy regression-policy.toml \
       --output qa-regression.xml \
-      --archive-dir qa_tool_archive
+      --archive-dir common_qa_archive
     code=$?
     echo "code=$code" >> "$GITHUB_OUTPUT"
     exit 0
@@ -190,7 +190,7 @@ snapshot even when the policy fails, then propagates the gate's exit code:
     name: qa-regression-gate
     path: |
       qa-regression.xml
-      qa_tool_archive/
+      common_qa_archive/
 
 - name: Enforce gate result
   if: always()
@@ -206,7 +206,7 @@ test report so each model and metric appears as an individual case.
 Gate snapshots add `gate-policy.toml` and `gate-results.xml` to the normal
 comparison inputs, calculated data, standalone HTML report, manifest, and
 checksums. The manifest records the aggregate status and failed cases, while
-the HTML report shows the same gate summary. Use `qa-tool archive verify` to
+the HTML report shows the same gate summary. Use `common-qa archive verify` to
 verify the complete snapshot.
 
 
