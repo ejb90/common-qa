@@ -57,6 +57,8 @@ nav:
       - Activity and trends: activity.md
       - Deployment: deployment.md
       - Production handoff: sysadmin-handoff.md
+  - Examples:
+      - Cookbook: examples/cookbook.md
   - Python API:
       - Overview: api/index.md
       - Core library: api/core.md

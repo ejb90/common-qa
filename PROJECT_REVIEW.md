@@ -4,6 +4,14 @@ This document records only the outstanding work from the project-wide review per
 
 ## Priority 1: Production hardening
 
+### Consistent public errors across Common Tools
+
+- [ ] Align with common-analysis conventions. Define a common-qa base exception
+  and catchable categories for invalid input, ingestion, storage and comparison.
+  Preserve underlying causes and existing useful built-in catches. Include the
+  run UID or path where available. Test the API exceptions and their presentation
+  in the dashboard and command line, keeping regression outcomes distinct from errors.
+
 ### Add batch ingestion and dry-run support
 
 - [ ] Validate a collection of artifacts before committing any of them.
