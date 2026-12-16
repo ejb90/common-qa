@@ -46,7 +46,6 @@ extra_css:
 
 nav:
   - Home: index.md
-  - Contributing: https://ejb90.github.io/common-tools/contributing/
   - Getting started: getting-started.md
   - User guide:
       - Installation: installation.md
@@ -71,6 +70,7 @@ nav:
       - Ingestion: api/ingest.md
   - Development: development.md
   - Releases: releases.md
+  - Contributing: https://ejb90.github.io/common-tools/contributing/
 
 plugins:
   - search
