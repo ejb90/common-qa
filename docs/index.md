@@ -1,5 +1,7 @@
 # common-qa
 
+Part of the Common Tools suite. [common-tools](https://ejb90.github.io/common-tools/) · [common-analysis](https://ejb90.github.io/common-analysis/) · [common-models](https://ejb90.github.io/common-models/) · [common-qa](https://ejb90.github.io/common-qa/) · [common-workflows](https://ejb90.github.io/common-workflows/)
+
 common-qa is a small system for collecting, browsing, comparing, and exporting quality-assurance run data. It stores run metadata in DuckDB, retains a link to each run's artifact directory, and offers the same analysis through a Streamlit web application or a Rich-powered command line.
 
 !!! tip "Try the hosted example"
@@ -47,7 +49,7 @@ Start with [Getting started](getting-started.md), then use the [Configuration](c
 ## Common Tools suite
 
 common-qa is the run tracking and regression comparison part of Common Tools.
-`common-geometry` describes geometry and materials, while `common-analysis`
+`common-models` describes geometry and materials, while `common-analysis`
 reads and analyses simulation results. These are independent projects; a
 direct analysis-to-QA integration is not yet provided.
 

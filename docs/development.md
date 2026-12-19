@@ -95,3 +95,39 @@ is disabled unless the repository variable `PYPI_PUBLISH_ENABLED` is exactly
 `READTHEDOCS_API_KEY` is configured.
 
 The CI type check runs `uv run ty check common_qa` as an advisory check while existing diagnostics are addressed. Ruff, tests, and the strict documentation build remain required checks.
+
+## Release checks
+
+Run the same checks enforced by continuous integration:
+
+```sh
+uv run ruff check --diff
+uv run ruff format --check
+uv run pytest
+uv build
+uv run twine check dist/*
+uv run mkdocs build --strict
+```
+
+CI also installs the built wheel into a clean environment and invokes
+`common-qa --version`, `common-qa --help`, and `common-qa doctor --help`. Tagged
+releases run the same reusable validation workflow and publish the already
+validated distributions as GitHub Release assets rather than rebuilding them.
+PyPI upload remains disabled until the repository variable
+`PYPI_PUBLISH_ENABLED` is set to `true`.
+
+Use `uv run ruff format .` before opening a pull request to apply formatting.
+
+## Local documentation preview
+
+Preview the documentation locally:
+
+```sh
+uv run mkdocs serve
+```
+
+Then open <http://127.0.0.1:8000>.
+
+## Releases
+
+Update the version in `pyproject.toml` and merge it to `main`. The `Tag` workflow creates the corresponding `vX.Y.Z` tag; the tag-triggered `Publish` workflow validates, releases, and publishes the package. See the [release guide](releases.md) for the required PyPI and Read the Docs configuration.
