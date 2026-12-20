@@ -43,7 +43,9 @@ def format_value(value: object) -> str:
     return str(value)
 
 
-def write_dataframe(dataframe: pd.DataFrame, output_dir: Path, name: str, formats: list[OutputFormat]) -> list[Path]:
+def write_dataframe(
+    dataframe: pd.DataFrame, output_dir: Path, name: str, formats: list[OutputFormat]
+) -> list[Path]:
     """Write a dataframe in each requested tabular format and return the created paths."""
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = []

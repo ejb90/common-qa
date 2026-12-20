@@ -104,7 +104,9 @@ def show_database_controls(
         clear_database_caches()
         st.rerun()
 
-    modified = datetime.fromtimestamp(revision.modified_ns / 1_000_000_000, tz=UTC).isoformat(timespec="seconds")
+    modified = datetime.fromtimestamp(revision.modified_ns / 1_000_000_000, tz=UTC).isoformat(
+        timespec="seconds"
+    )
     size_mib = revision.size / (1024 * 1024)
     ttl_label = f"{ttl_seconds} s" if ttl_seconds else "revision only"
     details = [
@@ -134,7 +136,9 @@ def main(settings_path: str | Path | None = None) -> None:
     st.set_page_config(page_title=page_title, layout=settings["page"]["layout"])
     st.title(page_title)
     if app_options.allow_unsafe_pickle:
-        st.warning("Unsafe pickle rendering is enabled. Open only trusted pickle artifacts on this local dashboard.")
+        st.warning(
+            "Unsafe pickle rendering is enabled. Open only trusted pickle artifacts on this local dashboard."
+        )
 
     db_path = resolve_database_path(settings["database"]["path"])
     show_intro(settings, db_path)
@@ -158,7 +162,9 @@ def main(settings_path: str | Path | None = None) -> None:
         ("regression_policies", "Regression Policies"),
         ("outliers", "Outlier Runs"),
     ]
-    enabled_tabs = [(key, label) for key, label in configured_tabs if settings["tabs"].get(key, True)]
+    enabled_tabs = [
+        (key, label) for key, label in configured_tabs if settings["tabs"].get(key, True)
+    ]
     if not enabled_tabs:
         st.warning("No views are enabled in the settings.")
         return
@@ -181,12 +187,20 @@ def main(settings_path: str | Path | None = None) -> None:
         key="main_tabs",
         on_change="rerun",
     )
-    open_tabs = [(key, label, tab) for (key, label), tab in zip(enabled_tabs, tab_containers, strict=True) if tab.open]
+    open_tabs = [
+        (key, label, tab)
+        for (key, label), tab in zip(enabled_tabs, tab_containers, strict=True)
+        if tab.open
+    ]
     active_key, _, active_tab = open_tabs[0] if open_tabs else (*enabled_tabs[0], tab_containers[0])
     if st.query_params.get("view") != active_key:
         st.query_params["view"] = active_key
     st.session_state["_common_qa_url_view"] = active_key
-    if active_key != "saved_comparisons" and requested_view == active_key and "comparison" in st.query_params:
+    if (
+        active_key != "saved_comparisons"
+        and requested_view == active_key
+        and "comparison" in st.query_params
+    ):
         del st.query_params["comparison"]
     if active_key != "run_detail" and requested_view == active_key and "run" in st.query_params:
         del st.query_params["run"]
@@ -274,7 +288,9 @@ def main(settings_path: str | Path | None = None) -> None:
                             if value in options:
                                 st.session_state[widget] = value
                             else:
-                                st.warning(f"Linked peer value `{value}` is unavailable in the shared filters.")
+                                st.warning(
+                                    f"Linked peer value `{value}` is unavailable in the shared filters."
+                                )
                 model = st.selectbox("Peer model", filters.models, key="outlier_model")
                 version = st.selectbox("Peer version", filters.versions, key="outlier_version")
                 st.query_params["model"] = str(model)
@@ -303,7 +319,9 @@ def main(settings_path: str | Path | None = None) -> None:
                 stored_summary = load_run_summary(str(db_path), revision, cache_generation)
                 if stored_summary is not None:
                     st.subheader("Database summary")
-                    st.caption("Saved statistics for the whole database, independent of the current filters.")
+                    st.caption(
+                        "Saved statistics for the whole database, independent of the current filters."
+                    )
                     show_stored_summary(stored_summary)
                 st.subheader("Filtered run summary")
                 show_tab_summary(pd.DataFrame(), settings, "all_runs", metrics, statistics)
@@ -332,7 +350,11 @@ def main(settings_path: str | Path | None = None) -> None:
         if active_key in {"models", "versions", "compare_versions", "compare_collection"}:
             view_columns = [*view_columns, *schema.metrics]
         projected_columns = tuple(
-            dict.fromkeys(column for column in [*base_columns, *view_columns, *metrics] if column in schema.columns)
+            dict.fromkeys(
+                column
+                for column in [*base_columns, *view_columns, *metrics]
+                if column in schema.columns
+            )
         )
         try:
             matching_rows = count_runs(
@@ -384,19 +406,29 @@ def main(settings_path: str | Path | None = None) -> None:
             elif active_key == "compare_versions":
                 show_tab_summary(filtered, settings, "compare_versions", metrics, statistics)
                 show_version_comparison(
-                    filtered, settings, metrics, plot_height, complete_selection=matching_rows <= max_query_rows
+                    filtered,
+                    settings,
+                    metrics,
+                    plot_height,
+                    complete_selection=matching_rows <= max_query_rows,
                 )
             elif active_key == "compare_collection":
                 show_tab_summary(filtered, settings, "compare_collection", metrics, statistics)
                 show_compare_collection(
-                    filtered, settings, metrics, plot_height, complete_selection=matching_rows <= max_query_rows
+                    filtered,
+                    settings,
+                    metrics,
+                    plot_height,
+                    complete_selection=matching_rows <= max_query_rows,
                 )
             elif active_key == "regression_policies":
                 show_regression_policies(
                     filtered, settings, metrics, complete_selection=matching_rows <= max_query_rows
                 )
             elif active_key == "outliers":
-                show_outlier_runs(filtered, metrics, complete_selection=matching_rows <= max_query_rows)
+                show_outlier_runs(
+                    filtered, metrics, complete_selection=matching_rows <= max_query_rows
+                )
             elif active_key == "compare_run":
                 show_compare_run(filtered, settings, metrics, plot_height)
             elif active_key == "pie_charts":
@@ -404,7 +436,9 @@ def main(settings_path: str | Path | None = None) -> None:
                 show_pie_charts(filtered, metrics, plot_height)
             elif active_key == "run_detail":
                 show_tab_summary(filtered, settings, "run_detail", metrics, statistics)
-                show_run_detail(filtered, settings, allow_unsafe_pickle=app_options.allow_unsafe_pickle)
+                show_run_detail(
+                    filtered, settings, allow_unsafe_pickle=app_options.allow_unsafe_pickle
+                )
 
 
 if __name__ == "__main__":

@@ -6,7 +6,12 @@ from pathlib import Path
 import pytest
 
 from common_qa.core.gates import parse_gate_policy
-from common_qa.core.policies import gate_policy_toml, policy_files, read_policy_revision, save_policy_revision
+from common_qa.core.policies import (
+    gate_policy_toml,
+    policy_files,
+    read_policy_revision,
+    save_policy_revision,
+)
 
 
 def test_policy_roundtrip_and_immutable_revisions(tmp_path: Path) -> None:

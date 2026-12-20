@@ -41,7 +41,8 @@ def run_option_match_index(run_options: pd.DataFrame, pasted_id: str) -> int | N
 
     pasted_id = pasted_id.strip()
     matches = run_options[
-        (run_options["uid"].astype(str) == pasted_id) | (run_options["name"].astype(str) == pasted_id)
+        (run_options["uid"].astype(str) == pasted_id)
+        | (run_options["name"].astype(str) == pasted_id)
     ]
     if matches.empty:
         return None
@@ -161,7 +162,9 @@ def render_artifact_file(
             render_parquet_artifact(path, limits)
         elif suffix in {".pkl", ".pickle"}:
             if not allow_unsafe_pickle:
-                st.warning("Pickle preview is disabled because loading pickle files can execute arbitrary code.")
+                st.warning(
+                    "Pickle preview is disabled because loading pickle files can execute arbitrary code."
+                )
                 st.download_button(
                     "Download pickle artifact",
                     data=path.read_bytes(),
@@ -187,7 +190,9 @@ def render_artifact_file(
         elif suffix in {".txt", ".log", ".out", ".err", ".yaml", ".yml", ".toml"}:
             st.code(path.read_text(encoding="utf-8", errors="replace"))
         elif suffix == ".html":
-            components.html(path.read_text(encoding="utf-8", errors="replace"), height=500, scrolling=True)
+            components.html(
+                path.read_text(encoding="utf-8", errors="replace"), height=500, scrolling=True
+            )
         else:
             st.download_button(
                 "Download artifact",
@@ -239,7 +244,9 @@ def wide_parquet_series(
 ) -> dict[str, pd.DataFrame]:
     """Handle wide parquet series."""
     numeric_columns = [
-        column for column in dataframe.select_dtypes(include="number").columns if str(column) != time_column
+        column
+        for column in dataframe.select_dtypes(include="number").columns
+        if str(column) != time_column
     ]
     series_frames: dict[str, list[pd.DataFrame]] = {}
     for column in numeric_columns:
@@ -257,7 +264,9 @@ def long_parquet_series(
 ) -> dict[str, pd.DataFrame]:
     """Handle long parquet series."""
     value_columns = [
-        column for column in dataframe.select_dtypes(include="number").columns if str(column) != time_column
+        column
+        for column in dataframe.select_dtypes(include="number").columns
+        if str(column) != time_column
     ]
     return {
         str(column): dataframe[[time_column, material_column_name, column]].rename(
@@ -379,14 +388,18 @@ def safe_extract_tar(
         if member.isfile():
             file_count += 1
             if file_count > limits.max_recursive_files:
-                raise ValueError(f"Archive exceeds max_recursive_files ({limits.max_recursive_files})")
+                raise ValueError(
+                    f"Archive exceeds max_recursive_files ({limits.max_recursive_files})"
+                )
             if member.size > limits.max_file_bytes:
                 raise ValueError(
                     f"Archive member exceeds max_file_bytes ({member.size} > {limits.max_file_bytes}): {member.name}"
                 )
             expanded_bytes += member.size
             if expanded_bytes > limits.max_expanded_bytes:
-                raise ValueError(f"Archive exceeds max_expanded_bytes ({limits.max_expanded_bytes})")
+                raise ValueError(
+                    f"Archive exceeds max_expanded_bytes ({limits.max_expanded_bytes})"
+                )
     tar.extractall(destination, members=members, filter="data")
     return members
 
@@ -581,7 +594,9 @@ def render_compare_run_series_plot(
 
     figure = go.Figure()
     palette = px.colors.qualitative.Plotly
-    color_by_material = {material: palette[index % len(palette)] for index, material in enumerate(shared_materials)}
+    color_by_material = {
+        material: palette[index % len(palette)] for index, material in enumerate(shared_materials)
+    }
     points_per_trace = max(1, max_plot_points // (2 * len(selected_materials_for_plot)))
     for material in selected_materials_for_plot:
         top_material_data = bounded_plot_data(

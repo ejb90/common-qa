@@ -45,7 +45,11 @@ from common_qa.webapp.data import (
     dataframe_to_pickle,
 )
 from common_qa.webapp.exports import dataframes_to_zip, export_name
-from common_qa.webapp.settings import configured_metrics, deep_merge_settings, override_settings_path
+from common_qa.webapp.settings import (
+    configured_metrics,
+    deep_merge_settings,
+    override_settings_path,
+)
 from common_qa.webapp.styling import (
     comparison_color_bounds,
     comparison_column_bound,
@@ -64,7 +68,15 @@ def test_artifact_location_and_run_identity_helpers(tmp_path: Path) -> None:
     """Run labels, pasted identifiers, and artifact candidates are deterministic."""
     artifact = tmp_path / "artifact.parquet"
     pd.DataFrame({"time": [0], "density": [1.0]}).to_parquet(artifact)
-    row = pd.Series({"uid": "uid-1", "name": "run-one", "model": "h2", "version": "v1", "artifact": str(artifact)})
+    row = pd.Series(
+        {
+            "uid": "uid-1",
+            "name": "run-one",
+            "model": "h2",
+            "version": "v1",
+            "artifact": str(artifact),
+        }
+    )
     second_row = row.copy()
     second_row.loc[["uid", "name"]] = ["uid-2", "run-two"]
     options = pd.DataFrame([row, second_row]).reset_index(drop=True)
@@ -84,7 +96,9 @@ def test_artifact_directory_fallback_and_series_parsing(tmp_path: Path) -> None:
     run_dir.mkdir()
     (run_dir / "metadata.json").write_text('{"uid": "uid-1"}', encoding="utf-8")
     wide_path = run_dir / "series.parquet"
-    wide = pd.DataFrame({"simulation_time": [0.0, 1.0], "density.h2": [1.0, 2.0], "density_he": [3.0, 4.0]})
+    wide = pd.DataFrame(
+        {"simulation_time": [0.0, 1.0], "density.h2": [1.0, 2.0], "density_he": [3.0, 4.0]}
+    )
     wide.to_parquet(wide_path)
     row = pd.Series({"uid": "uid-1", "name": "run", "artifact": str(run_dir / "missing.json")})
 
@@ -111,7 +125,9 @@ def test_matching_parquet_artifacts_are_paired_for_run_comparison(tmp_path: Path
     top_dir.mkdir()
     bottom_dir.mkdir()
     for directory, scale in ((top_dir, 1.0), (bottom_dir, 2.0)):
-        pd.DataFrame({"time": [0.0, 1.0], "density.h2": [scale, scale + 1]}).to_parquet(directory / "series.parquet")
+        pd.DataFrame({"time": [0.0, 1.0], "density.h2": [scale, scale + 1]}).to_parquet(
+            directory / "series.parquet"
+        )
     pd.DataFrame({"value": [1.0]}).to_parquet(top_dir / "top-only.parquet")
 
     pairs = compare_run_parquet_pairs(
@@ -208,9 +224,15 @@ def test_archive_limits_reject_links_member_counts_and_expanded_size(tmp_path: P
             member.size = 2
             archive.addfile(member, io.BytesIO(b"ok"))
 
-    with tarfile.open(archive_path) as archive, pytest.raises(ValueError, match="max_archive_members"):
+    with (
+        tarfile.open(archive_path) as archive,
+        pytest.raises(ValueError, match="max_archive_members"),
+    ):
         safe_extract_tar(archive, destination, ArtifactLimits(max_archive_members=1))
-    with tarfile.open(archive_path) as archive, pytest.raises(ValueError, match="max_expanded_bytes"):
+    with (
+        tarfile.open(archive_path) as archive,
+        pytest.raises(ValueError, match="max_expanded_bytes"),
+    ):
         safe_extract_tar(archive, destination, ArtifactLimits(max_expanded_bytes=3))
 
     link_path = tmp_path / "link.tar"
@@ -219,7 +241,10 @@ def test_archive_limits_reject_links_member_counts_and_expanded_size(tmp_path: P
         member.type = tarfile.SYMTYPE
         member.linkname = "target"
         archive.addfile(member)
-    with tarfile.open(link_path) as archive, pytest.raises(ValueError, match="Unsupported archive member"):
+    with (
+        tarfile.open(link_path) as archive,
+        pytest.raises(ValueError, match="Unsupported archive member"),
+    ):
         safe_extract_tar(archive, destination)
 
     compressed_path = tmp_path / "compressed-bomb.tar.gz"
@@ -229,7 +254,10 @@ def test_archive_limits_reject_links_member_counts_and_expanded_size(tmp_path: P
         member.size = len(expanded)
         archive.addfile(member, io.BytesIO(expanded))
     assert compressed_path.stat().st_size < len(expanded)
-    with tarfile.open(compressed_path) as archive, pytest.raises(ValueError, match="max_expanded_bytes"):
+    with (
+        tarfile.open(compressed_path) as archive,
+        pytest.raises(ValueError, match="max_expanded_bytes"),
+    ):
         safe_extract_tar(
             archive,
             destination,
@@ -251,7 +279,9 @@ def test_table_and_plot_previews_are_bounded(tmp_path: Path) -> None:
     assert plotted["time"].tolist() == [0, 4, 8, 12, 16]
 
 
-def test_pickle_loading_requires_explicit_unsafe_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_pickle_loading_requires_explicit_unsafe_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Pickle deserialization is unavailable unless local CLI use opts in."""
     pickle_path = tmp_path / "artifact.pkl"
     frame = pd.DataFrame({"value": [1.5]})
@@ -275,8 +305,12 @@ def test_pickle_loading_requires_explicit_unsafe_opt_in(tmp_path: Path, monkeypa
 
 def test_web_comparison_and_export_helpers_round_trip() -> None:
     """Web adapters produce useful metadata, coverage labels, and portable downloads."""
-    base = pd.DataFrame({"uid": ["a", "b"], "model": ["shared", "base only"], "density": [1.0, 2.0]})
-    test = pd.DataFrame({"uid": ["c", "d"], "model": ["shared", "test only"], "density": [2.0, 3.0]})
+    base = pd.DataFrame(
+        {"uid": ["a", "b"], "model": ["shared", "base only"], "density": [1.0, 2.0]}
+    )
+    test = pd.DataFrame(
+        {"uid": ["c", "d"], "model": ["shared", "test only"], "density": [2.0, 3.0]}
+    )
 
     metadata = comparison_metadata("base", "test", base, test).set_index("item")["value"]
     coverage = comparison_coverage(base, "Base group", test, "Test group").set_index("model")
@@ -291,14 +325,18 @@ def test_web_comparison_and_export_helpers_round_trip() -> None:
         assert archive.namelist() == ["comparison_result.csv"]
 
 
-def test_dataframe_settings_and_styling_helpers(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_dataframe_settings_and_styling_helpers(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """Serialization, settings merging, and table styles retain expected values."""
     frame = pd.DataFrame({"date": pd.to_datetime(["2026-01-01"]), "value": [1.5]})
     assert b"value" in dataframe_to_csv(frame)
     assert b"2026-01-01" in dataframe_to_json(frame)
     assert pd.read_pickle(io.BytesIO(dataframe_to_pickle(frame))).equals(frame)
 
-    merged = deep_merge_settings({"page": {"title": "A", "layout": "wide"}}, {"page": {"title": "B"}})
+    merged = deep_merge_settings(
+        {"page": {"title": "A", "layout": "wide"}}, {"page": {"title": "B"}}
+    )
     assert merged == {"page": {"title": "B", "layout": "wide"}}
     monkeypatch.setenv("COMMON_QA_SETTINGS", str(tmp_path / "settings.toml"))
     assert override_settings_path() == tmp_path / "settings.toml"
@@ -309,7 +347,13 @@ def test_dataframe_settings_and_styling_helpers(monkeypatch: pytest.MonkeyPatch,
     assert comparison_column_bound("percent_difference_density", {"density": 10.0}) == 10.0
     assert styled_comparison_table(frame, settings, "Off") is frame
     styled = styled_comparison_table(
-        pd.DataFrame({"metric": ["density", "density"], "percent_difference": [-5.0, 10.0], "base_std": [1.0, 2.0]}),
+        pd.DataFrame(
+            {
+                "metric": ["density", "density"],
+                "percent_difference": [-5.0, 10.0],
+                "base_std": [1.0, 2.0],
+            }
+        ),
         settings,
     )
     assert isinstance(styled, Styler)
@@ -363,8 +407,16 @@ def test_collection_and_cdf_helpers_cover_labels_and_masks() -> None:
     assert collection_parameter_columns(runs, ["density"])[:2] == ["version", "branch"]
     assert compact_collection_label("branch", "is", ["a", "b", "c", "d"]) == "branch is a, b, c, +1"
     assert unique_string_values(runs, "branch") == ["main", "Release"]
-    assert string_collection_mask(runs["branch"], "Contains", [], "LEAS").tolist() == [False, True, False]
-    assert string_collection_mask(runs["branch"], "Non-empty", [], "").tolist() == [True, True, False]
+    assert string_collection_mask(runs["branch"], "Contains", [], "LEAS").tolist() == [
+        False,
+        True,
+        False,
+    ]
+    assert string_collection_mask(runs["branch"], "Non-empty", [], "").tolist() == [
+        True,
+        True,
+        False,
+    ]
     assert empirical_cdf(pd.Series([3.0, 1.0, 2.0])).to_dict("list") == {
         "value": [1.0, 2.0, 3.0],
         "cdf": [1 / 3, 2 / 3, 1.0],

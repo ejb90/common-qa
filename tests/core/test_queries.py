@@ -55,7 +55,9 @@ def test_aggregate_raises_packaging_error_for_invalid_version() -> None:
 
 def test_normalize_columns_adds_name_and_rejects_invalid_schemas() -> None:
     """Configured aliases normalize cleanly and ambiguous or missing columns fail clearly."""
-    source = pd.DataFrame({"uid": [1], "device": ["h2"], "release": ["v1"], "date": ["2026-01-01"], "density": [1.0]})
+    source = pd.DataFrame(
+        {"uid": [1], "device": ["h2"], "release": ["v1"], "date": ["2026-01-01"], "density": [1.0]}
+    )
 
     normalized = normalize_run_columns(source, "device", "release")
 
@@ -95,14 +97,22 @@ def test_select_collection_supports_all_match_modes_and_types() -> None:
         {
             "branch": ["main", "release/one", None],
             "modified": pd.Series([True, False, True], dtype=bool),
-            "date": pd.to_datetime(["2026-01-01 12:00", "2026-01-02 23:00", "2026-01-03"], format="mixed"),
+            "date": pd.to_datetime(
+                ["2026-01-01 12:00", "2026-01-02 23:00", "2026-01-03"], format="mixed"
+            ),
         }
     )
 
     assert select_collection(runs, "branch", ["main"])["branch"].tolist() == ["main"]
-    assert select_collection(runs, "branch", ["rel"], "starts-with")["branch"].tolist() == ["release/one"]
-    assert select_collection(runs, "branch", ["LEASE"], "contains")["branch"].tolist() == ["release/one"]
-    assert select_collection(runs, "branch", [r"^release/"], "regex")["branch"].tolist() == ["release/one"]
+    assert select_collection(runs, "branch", ["rel"], "starts-with")["branch"].tolist() == [
+        "release/one"
+    ]
+    assert select_collection(runs, "branch", ["LEASE"], "contains")["branch"].tolist() == [
+        "release/one"
+    ]
+    assert select_collection(runs, "branch", [r"^release/"], "regex")["branch"].tolist() == [
+        "release/one"
+    ]
     assert len(select_collection(runs, "branch", [], "non-empty")) == 2
     assert len(select_collection(runs, "modified", ["yes"])) == 2
     assert len(select_collection(runs, "date", ["2026-01-01", "2026-01-02"])) == 2

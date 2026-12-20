@@ -29,7 +29,11 @@ def show_versions_tab(
     """Handle show versions tab."""
     tab_filtered = modified_filtered_runs(filtered, "versions")
     show_model_evidence(
-        tab_filtered, settings, evidence_metrics or metrics, "versions_evidence", complete_selection=complete_selection
+        tab_filtered,
+        settings,
+        evidence_metrics or metrics,
+        "versions_evidence",
+        complete_selection=complete_selection,
     )
     show_tab_summary(tab_filtered, settings, "versions", metrics)
     show_version_tables(tab_filtered, metrics, plot_height)
@@ -79,7 +83,9 @@ def show_version_plots(
         st.info("No runs match the current filters.")
         return {}
 
-    selected_metric = st.selectbox("Plot metric", metrics, key=shared_key("versions_plot_metric", metrics))
+    selected_metric = st.selectbox(
+        "Plot metric", metrics, key=shared_key("versions_plot_metric", metrics)
+    )
 
     version_order = sorted(filtered["version"].unique(), key=Version)
     plot_data = (
@@ -132,8 +138,12 @@ def show_version_cdf_plot(
 
     st.subheader("Cumulative Distribution")
     versions = sorted(filtered["version"].unique(), key=Version, reverse=True)
-    selected_version = st.selectbox("CDF version", versions, key=shared_key("versions_cdf_version", versions))
-    selected_metric = st.selectbox("CDF metric", metrics, key=shared_key("versions_cdf_metric", metrics))
+    selected_version = st.selectbox(
+        "CDF version", versions, key=shared_key("versions_cdf_version", versions)
+    )
+    selected_metric = st.selectbox(
+        "CDF metric", metrics, key=shared_key("versions_cdf_metric", metrics)
+    )
     version_runs = filtered[filtered["version"] == selected_version]
 
     if version_runs.empty:

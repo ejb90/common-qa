@@ -50,7 +50,9 @@ def generate_runs(
         cohort = model_index + len(models) * version_index
         platform_index = cohort % len(PLATFORMS)
         model = models[model_index]
-        wallclock = max(1.0, (180 + 25 * model_index) * (1 + 0.02 * version_index) * rng.lognormvariate(0, 0.08))
+        wallclock = max(
+            1.0, (180 + 25 * model_index) * (1 + 0.02 * version_index) * rng.lognormvariate(0, 0.08)
+        )
         memory = max(1.0, (1024 + model_index * 256) * rng.lognormvariate(0, 0.06))
         density = max(0.001, MODELS[model] * (1 + rng.gauss(0, 0.008)))
         error = max(0.00001, 0.01 * rng.lognormvariate(0, 0.12))
@@ -65,7 +67,9 @@ def generate_runs(
             else:
                 error *= 12
         # Include some known recent rows even for a small dataset; never generate future timestamps.
-        age_seconds = rng.randrange(min(days, 7) * 86400) if index % 10 == 0 else rng.randrange(days * 86400)
+        age_seconds = (
+            rng.randrange(min(days, 7) * 86400) if index % 10 == 0 else rng.randrange(days * 86400)
+        )
         date = end - timedelta(seconds=age_seconds)
         version = VERSIONS[version_index]
         uid = str(uuid5(NAMESPACE_URL, f"common-qa-demo/{seed}/{index}"))
@@ -74,7 +78,13 @@ def generate_runs(
         if platform_index == 2 and age_seconds < 7 * 86400:
             failure_probability = 0.15
         outcome = outcome_rng.random()
-        status = None if outcome < 0.01 else "failed" if outcome < 0.01 + failure_probability else "passed"
+        status = (
+            None
+            if outcome < 0.01
+            else "failed"
+            if outcome < 0.01 + failure_probability
+            else "passed"
+        )
         rows.append(
             {
                 "uid": uid,
@@ -102,7 +112,9 @@ def generate_runs(
 def write_database(runs: pd.DataFrame, output: Path, *, force: bool = False) -> None:
     """Publish a complete example database; refuse to replace data without an explicit flag."""
     if output.exists() and not force:
-        raise FileExistsError(f"Database already exists: {output}. Choose another output or pass --force.")
+        raise FileExistsError(
+            f"Database already exists: {output}. Choose another output or pass --force."
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".common-qa-demo-", dir=output.parent) as temporary:
         staged = Path(temporary) / "runs.duckdb"
@@ -128,8 +140,14 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=10_000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--days", type=int, default=90)
-    parser.add_argument("--end", type=datetime.fromisoformat, help="ISO run-window end; defaults to current UTC time.")
-    parser.add_argument("--force", action="store_true", help="Explicitly replace an existing output database.")
+    parser.add_argument(
+        "--end",
+        type=datetime.fromisoformat,
+        help="ISO run-window end; defaults to current UTC time.",
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="Explicitly replace an existing output database."
+    )
     args = parser.parse_args()
     try:
         runs = generate_runs(args.runs, seed=args.seed, days=args.days, end=args.end)
@@ -137,8 +155,12 @@ def main() -> None:
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"Created {len(runs):,} synthetic runs in {args.output}")
-    print("Trend fields: wallclock (seconds), procs, memory_hwm (MiB per job), user, platform, status.")
-    print("No artifact files are generated. synthetic_outlier labels deliberately injected metric anomalies.")
+    print(
+        "Trend fields: wallclock (seconds), procs, memory_hwm (MiB per job), user, platform, status."
+    )
+    print(
+        "No artifact files are generated. synthetic_outlier labels deliberately injected metric anomalies."
+    )
 
 
 if __name__ == "__main__":

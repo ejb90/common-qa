@@ -45,7 +45,9 @@ def show_compare_run(
         "Paste top run UID or name", value="", key=shared_key("compare_run_top_text", kind="text")
     )
     bottom_pasted_id = selector_columns[1].text_input(
-        "Paste bottom run UID or name", value="", key=shared_key("compare_run_bottom_text", kind="text")
+        "Paste bottom run UID or name",
+        value="",
+        key=shared_key("compare_run_bottom_text", kind="text"),
     )
     top_matched_index = run_option_match_index(run_options, top_pasted_id)
     bottom_matched_index = run_option_match_index(run_options, bottom_pasted_id)

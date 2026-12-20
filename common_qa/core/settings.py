@@ -12,7 +12,9 @@ SETTINGS_ENV_VAR = "COMMON_QA_SETTINGS"
 
 def deep_merge_settings(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """Recursively merge user settings over a default settings dictionary."""
-    merged = {key: value.copy() if isinstance(value, dict) else value for key, value in base.items()}
+    merged = {
+        key: value.copy() if isinstance(value, dict) else value for key, value in base.items()
+    }
     for key, value in override.items():
         if isinstance(value, dict) and isinstance(merged.get(key), dict):
             merged[key] = deep_merge_settings(merged[key], value)
@@ -36,7 +38,9 @@ def override_settings_path(settings_path: str | Path | None = None) -> Path | No
     return None
 
 
-def load_settings(default_settings: dict[str, Any], settings_path: str | Path | None = None) -> dict[str, Any]:
+def load_settings(
+    default_settings: dict[str, Any], settings_path: str | Path | None = None
+) -> dict[str, Any]:
     """Merge optional TOML overrides onto an already-loaded default settings dictionary."""
     override_path = override_settings_path(settings_path)
     if override_path is None:

@@ -39,16 +39,23 @@ def test_activity_pages_show_single_metric_recent_outlier_and_compute(tmp_path: 
         revision = database_revision(database)
         schema = load_run_schema(database, "model", "version", revision)
         now = pd.Timestamp("2026-12-07T12:00:00Z")
-        show_whats_new({"whats_new": {"days": 1, "metrics": ["score"]}}, revision, 0, schema, 100, now=now)
+        show_whats_new(
+            {"whats_new": {"days": 1, "metrics": ["score"]}}, revision, 0, schema, 100, now=now
+        )
         show_trends({"trends": {"days": 7}}, revision, 0, schema, now=now)
 
     app = AppTest.from_function(script, args=(str(path),)).run(timeout=15)
     assert not app.exception
     assert any("1 with outliers" in item.value for item in app.markdown)
-    candidates = next(item.value for item in app.dataframe if "outlier_metrics" in item.value.columns)
+    candidates = next(
+        item.value for item in app.dataframe if "outlier_metrics" in item.value.columns
+    )
     assert candidates.uid.tolist() == ["5"]
     assert candidates.iloc[0].outlier_metrics == 1
-    assert next(item for item in app.metric if item.label == "Total allocated process-hours").value == "12.000"
+    assert (
+        next(item for item in app.metric if item.label == "Total allocated process-hours").value
+        == "12.000"
+    )
     assert any(link.proto.url == "?view=run_detail&run=5" for link in app.get("link_button"))
 
     app.selectbox(key="trend_breakdown").select("platform").run(timeout=15)
@@ -60,7 +67,8 @@ def test_activity_pages_show_single_metric_recent_outlier_and_compute(tmp_path: 
     app.selectbox(key="trend_breakdown").select("user").run(timeout=15)
     assert not app.exception
     assert any(
-        '"name":"alice"' in item.proto.spec or '"name": "alice"' in item.proto.spec for item in app.get("plotly_chart")
+        '"name":"alice"' in item.proto.spec or '"name": "alice"' in item.proto.spec
+        for item in app.get("plotly_chart")
     )
 
     charts = [json.loads(item.proto.spec) for item in app.get("plotly_chart")][1:]
@@ -73,9 +81,19 @@ def test_activity_pages_show_single_metric_recent_outlier_and_compute(tmp_path: 
     assert len(charts) == 3
     app.selectbox(key="trend_share_metric").select("process_hours").run(timeout=15)
     assert not app.exception
-    assert sum("share of allocated process-hours" in item.proto.spec for item in app.get("plotly_chart")) == 2
+    assert (
+        sum(
+            "share of allocated process-hours" in item.proto.spec
+            for item in app.get("plotly_chart")
+        )
+        == 2
+    )
 
-    for metric, expected_type in [("runs", "bar"), ("models", "scatter"), ("mean_memory", "scatter")]:
+    for metric, expected_type in [
+        ("runs", "bar"),
+        ("models", "scatter"),
+        ("mean_memory", "scatter"),
+    ]:
         app.selectbox(key="trend_metric").select(metric).run(timeout=15)
         assert not app.exception
         charts = [json.loads(item.proto.spec) for item in app.get("plotly_chart")][1:]

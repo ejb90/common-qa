@@ -15,7 +15,10 @@ from common_qa.webapp.heatmaps import regression_heatmap, version_order
 def test_heatmap_values_labels_and_version_order() -> None:
     """Plot values preserve the boundary and unknown state with semantic version ordering."""
     policy = parse_gate_policy(
-        {"schema_version": 1, "metrics": {"score": {"direction": "increase", "absolute_tolerance": 1}}}
+        {
+            "schema_version": 1,
+            "metrics": {"score": {"direction": "increase", "absolute_tolerance": 1}},
+        }
     )
     base = pd.DataFrame({"model": ["a"], "score": [1]})
     test = pd.DataFrame({"model": ["a"], "score": [2]})
@@ -43,7 +46,9 @@ def test_evidence_ui_uses_reference_samples_and_selected_versions(tmp_path: Path
 
         from common_qa.webapp.heatmaps import show_comparison_heatmap, show_model_evidence
 
-        runs = pd.DataFrame({"model": ["a"] * 6, "version": ["v1"] * 3 + ["v2"] * 3, "score": [1, 1, 1, 2, 2, 2]})
+        runs = pd.DataFrame(
+            {"model": ["a"] * 6, "version": ["v1"] * 3 + ["v2"] * 3, "score": [1, 1, 1, 2, 2, 2]}
+        )
         settings = {"policies": {"save_path": root}}
         show_model_evidence(runs, settings, ["score"], "evidence")
         show_comparison_heatmap(runs.iloc[:3], runs.iloc[3:], settings, "comparison")

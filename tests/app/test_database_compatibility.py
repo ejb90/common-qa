@@ -275,7 +275,9 @@ def test_saved_comparison_remains_available_without_database(
     app.run(timeout=10)
 
     assert not app.exception
-    comparison_tables = [table.value for table in app.dataframe if "bottom_minus_top" in table.value.columns]
+    comparison_tables = [
+        table.value for table in app.dataframe if "bottom_minus_top" in table.value.columns
+    ]
     assert len(comparison_tables) == 1
     assert comparison_tables[0].loc[0, "bottom_minus_top"] == 1.0
 
@@ -336,7 +338,9 @@ def test_run_detail_uid_link_resolves_older_run_beyond_row_window(
     database = tmp_path / "runs.duckdb"
     create_analysis_database(database)
     settings = write_settings(tmp_path, database)
-    settings.write_text(settings.read_text().replace("[database]", "[database]\nmax_query_rows = 1"))
+    settings.write_text(
+        settings.read_text().replace("[database]", "[database]\nmax_query_rows = 1")
+    )
     app = run_app(monkeypatch, settings)
     app.query_params["view"] = "run_detail"
     app.query_params["run"] = "a"
@@ -345,7 +349,9 @@ def test_run_detail_uid_link_resolves_older_run_beyond_row_window(
     assert app.text_input[0].value == "a"
     details = next(item.value for item in app.dataframe if "field" in item.value.columns)
     assert details[details.field == "uid"].iloc[0]["value"] == "a"
-    assert count_runs(str(database), "device", "release", filters=RunFilters(uid="a' OR 1=1 --")) == 0
+    assert (
+        count_runs(str(database), "device", "release", filters=RunFilters(uid="a' OR 1=1 --")) == 0
+    )
     assert count_runs(str(database), "device", "release", filters=RunFilters(uid="a")) == 1
 
 
@@ -363,7 +369,9 @@ def test_analysis_outlier_links_select_cohort_and_allow_changing_it(
     app.query_params["view"] = source_view
     app.run(timeout=15)
     assert not app.exception
-    link = next(item for item in app.get("link_button") if item.label == "Inspect outliers / box plots")
+    link = next(
+        item for item in app.get("link_button") if item.label == "Inspect outliers / box plots"
+    )
     query = parse_qs(urlparse(link.proto.url).query)
     assert query["view"] == ["outliers"]
     assert query["model"] == ["co2"]
@@ -381,12 +389,16 @@ def test_analysis_outlier_links_select_cohort_and_allow_changing_it(
     assert target.selectbox(key="outlier_model").value == "h2"
 
 
-def test_overview_statistics_move_to_all_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_overview_statistics_move_to_all_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Overview stays navigational while All Runs retains every stored statistic."""
     database_path = tmp_path / "runs.duckdb"
     create_runs_database(database_path)
     with duckdb.connect(str(database_path)) as database:
-        database.execute("CREATE TABLE run_summary AS SELECT 1 AS run_count, 1 AS model_count, 12.5 AS mean_runtime")
+        database.execute(
+            "CREATE TABLE run_summary AS SELECT 1 AS run_count, 1 AS model_count, 12.5 AS mean_runtime"
+        )
     app = run_app(monkeypatch, write_settings(tmp_path, database_path))
     assert not app.exception
     assert not app.metric
@@ -395,7 +407,9 @@ def test_overview_statistics_move_to_all_runs(tmp_path: Path, monkeypatch: pytes
     assert {"Run Count", "Model Count", "Mean Runtime"} <= {metric.label for metric in app.metric}
 
 
-def test_checkout_bootstrap_watches_core_modules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_checkout_bootstrap_watches_core_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Live source updates must reload sibling core modules as well as web views."""
     from streamlit.file_util import file_in_pythonpath
 
@@ -417,7 +431,9 @@ def test_step_filter_selects_rows_for_aggregates(tmp_path: Path) -> None:
             "CREATE TABLE runs (uid VARCHAR, model VARCHAR, version VARCHAR, "
             "date TIMESTAMP, step INTEGER, score DOUBLE)"
         )
-        db.execute("INSERT INTO runs VALUES ('a', 'm', 'v1', '2026-01-01', 1, 2), ('b', 'm', 'v1', '2026-01-01', 2, 8)")
+        db.execute(
+            "INSERT INTO runs VALUES ('a', 'm', 'v1', '2026-01-01', 1, 2), ('b', 'm', 'v1', '2026-01-01', 2, 8)"
+        )
     filters = RunFilters(models=("m",), versions=("v1",), step="1")
     runs = load_runs(str(database), "model", "version", filters=filters)
     assert runs["score"].mean() == 2
@@ -435,7 +451,9 @@ def test_shared_field_filters_apply_to_run_and_summary_queries(tmp_path: Path) -
     runs = load_runs(str(database), "device", "release", filters=filters)
     assert runs["uid"].tolist() == ["a"]
     assert count_runs(str(database), "device", "release", filters=filters) == 1
-    no_match = RunFilters(models=("h2",), versions=("v1.0",), metadata=(("git_branch", "' OR 1=1 --"),))
+    no_match = RunFilters(
+        models=("h2",), versions=("v1.0",), metadata=(("git_branch", "' OR 1=1 --"),)
+    )
     assert count_runs(str(database), "device", "release", filters=no_match) == 0
 
 

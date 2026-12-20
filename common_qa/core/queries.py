@@ -14,13 +14,16 @@ METRIC_EXCLUDE_COLUMNS = frozenset({"uid", "name", "model", "version", "date"})
 MatchMode = Literal["exact", "starts-with", "contains", "regex", "non-empty"]
 
 
-def normalize_run_columns(runs: pd.DataFrame, model_column: str, version_column: str) -> pd.DataFrame:
+def normalize_run_columns(
+    runs: pd.DataFrame, model_column: str, version_column: str
+) -> pd.DataFrame:
     """Map configured source columns to the canonical QA run-column names."""
     required_columns = {"model": model_column, "version": version_column}
     missing_columns = [column for column in required_columns.values() if column not in runs.columns]
     if missing_columns:
         raise ValueError(
-            "Missing configured database column(s): " + ", ".join(f"`{column}`" for column in missing_columns)
+            "Missing configured database column(s): "
+            + ", ".join(f"`{column}`" for column in missing_columns)
         )
 
     rename_columns = {
@@ -50,7 +53,9 @@ def normalize_run_columns(runs: pd.DataFrame, model_column: str, version_column:
     return normalized
 
 
-def load_runs(database_path: str | Path, model_column: str = "model", version_column: str = "version") -> pd.DataFrame:
+def load_runs(
+    database_path: str | Path, model_column: str = "model", version_column: str = "version"
+) -> pd.DataFrame:
     """Load and normalize all run rows from a DuckDB database."""
     path = Path(database_path)
     if path.suffix != ".duckdb":
@@ -59,15 +64,23 @@ def load_runs(database_path: str | Path, model_column: str = "model", version_co
         raise FileNotFoundError(f"Could not find database: {path}")
     with duckdb.connect(str(path), read_only=True) as connection:
         runs = connection.execute("SELECT * FROM runs").df()
-    return normalize_run_columns(runs, model_column, version_column).sort_values("date", ascending=False)
+    return normalize_run_columns(runs, model_column, version_column).sort_values(
+        "date", ascending=False
+    )
 
 
 def metric_columns(runs: pd.DataFrame) -> list[str]:
     """Return numeric columns suitable for QA metric summaries and plots."""
-    return [column for column in runs.select_dtypes(include="number").columns if column not in METRIC_EXCLUDE_COLUMNS]
+    return [
+        column
+        for column in runs.select_dtypes(include="number").columns
+        if column not in METRIC_EXCLUDE_COLUMNS
+    ]
 
 
-def aggregate_runs(runs: pd.DataFrame, group_columns: list[str], metrics: list[str]) -> pd.DataFrame:
+def aggregate_runs(
+    runs: pd.DataFrame, group_columns: list[str], metrics: list[str]
+) -> pd.DataFrame:
     """Aggregate run counts, date bounds, and metric means by the requested columns."""
     aggregated = runs.groupby(group_columns, as_index=False).agg(
         run_count=("uid", "count"),

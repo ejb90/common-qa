@@ -6,7 +6,13 @@ import duckdb
 import pandas as pd
 import pytest
 
-from common_qa.core.activity import RecentOptions, TrendOptions, recent_overview, trend_overview, window_start
+from common_qa.core.activity import (
+    RecentOptions,
+    TrendOptions,
+    recent_overview,
+    trend_overview,
+    window_start,
+)
 from common_qa.core.outliers import score_outlier_runs
 
 NOW = pd.Timestamp("2026-12-07T12:00:00Z")
@@ -33,7 +39,9 @@ def test_recent_window_uses_run_dates_and_complete_historical_peers() -> None:
     with duckdb.connect() as connection:
         connection.register("input_rows", frame)
         connection.execute("CREATE TABLE runs AS SELECT * FROM input_rows")
-        data = recent_overview(connection, sources(frame), ["score"], cutoff=window_start(NOW, 1), now=NOW, limit=100)
+        data = recent_overview(
+            connection, sources(frame), ["score"], cutoff=window_start(NOW, 1), now=NOW, limit=100
+        )
         assert data.summary["runs"] == 1
         assert data.recent.uid.tolist() == ["5"]
         assert data.peer_count == 7
@@ -41,7 +49,9 @@ def test_recent_window_uses_run_dates_and_complete_historical_peers() -> None:
         scores = score_outlier_runs(data.peers, ["score"])
         assert scores[scores.uid == "5"].iloc[0].status == "outlier"
         assert "6" not in set(data.peers.uid)
-        limited = recent_overview(connection, sources(frame), ["score"], cutoff=window_start(NOW, 1), now=NOW, limit=3)
+        limited = recent_overview(
+            connection, sources(frame), ["score"], cutoff=window_start(NOW, 1), now=NOW, limit=3
+        )
         assert limited.summary["runs"] == 1
         assert limited.peers is None
         assert limited.peer_count == 7
@@ -65,7 +75,9 @@ def test_trends_compute_only_valid_pairs_and_keep_unknown_attribution() -> None:
     with duckdb.connect() as connection:
         connection.register("input_rows", frame)
         connection.execute("CREATE TABLE runs AS SELECT * FROM input_rows")
-        result = trend_overview(connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 1), now=NOW)
+        result = trend_overview(
+            connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 1), now=NOW
+        )
         assert result.summary["runs"] == 4
         assert result.summary["process_hours"] == 4
         assert result.summary["compute_runs"] == 2
@@ -100,7 +112,9 @@ def test_trends_compute_only_valid_pairs_and_keep_unknown_attribution() -> None:
         assert missing.summary["process_hours"] is None
 
 
-@pytest.mark.parametrize("settings", [{"days": True}, {"days": 0}, {"threshold": float("nan")}, {"minimum_samples": 2}])
+@pytest.mark.parametrize(
+    "settings", [{"days": True}, {"days": 0}, {"threshold": float("nan")}, {"minimum_samples": 2}]
+)
 def test_recent_options_reject_invalid_controls(settings: dict) -> None:
     """Invalid windows and screening rules fail before database work."""
     with pytest.raises(ValueError):
@@ -109,7 +123,12 @@ def test_recent_options_reject_invalid_controls(settings: dict) -> None:
 
 @pytest.mark.parametrize(
     "settings",
-    [{"period": "day'); DROP TABLE runs; --"}, {"days": False}, {"wallclock_seconds_per_unit": 0}, {"top_users": -1}],
+    [
+        {"period": "day'); DROP TABLE runs; --"},
+        {"days": False},
+        {"wallclock_seconds_per_unit": 0},
+        {"top_users": -1},
+    ],
 )
 def test_trend_options_reject_invalid_controls(settings: dict) -> None:
     """Aggregation SQL only accepts validated interval and unit choices."""
@@ -133,7 +152,9 @@ def test_trend_gaps_are_zero_activity_but_missing_measurements_stay_unknown() ->
     with duckdb.connect() as connection:
         connection.register("input_rows", frame)
         connection.execute("CREATE TABLE runs AS SELECT * FROM input_rows")
-        result = trend_overview(connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 2), now=NOW)
+        result = trend_overview(
+            connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 2), now=NOW
+        )
         rows = result.periods.set_index(result.periods.period.dt.day)
         assert rows.loc[6, "runs"] == 0
         assert rows.loc[6, "process_hours"] == 0
@@ -198,7 +219,9 @@ def test_model_failure_rate_counts_models_not_runs_and_preserves_unknowns() -> N
     with duckdb.connect() as connection:
         connection.register("input_rows", frame)
         connection.execute("CREATE TABLE runs AS SELECT * FROM input_rows")
-        result = trend_overview(connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 2), now=NOW)
+        result = trend_overview(
+            connection, sources(frame), TrendOptions(), cutoff=window_start(NOW, 2), now=NOW
+        )
     row = result.periods.iloc[-1]
     assert row.observed_models == 5
     assert row.failed_models == 2
@@ -255,11 +278,15 @@ def test_failure_status_mapping_and_unknown_periods() -> None:
             "exit_code": [2, 0, 1],
         }
     )
-    options = TrendOptions(status_column="exit_code", failed_statuses=("1",), passed_statuses=("0",))
+    options = TrendOptions(
+        status_column="exit_code", failed_statuses=("1",), passed_statuses=("0",)
+    )
     with duckdb.connect() as connection:
         connection.register("input_rows", frame)
         connection.execute("CREATE TABLE runs AS SELECT * FROM input_rows")
-        result = trend_overview(connection, sources(frame), options, cutoff=window_start(NOW, 2), now=NOW)
+        result = trend_overview(
+            connection, sources(frame), options, cutoff=window_start(NOW, 2), now=NOW
+        )
     unknown = result.periods[result.periods.period.dt.day == 6].iloc[0]
     assert unknown.unknown_models == 1
     assert unknown.assessed_models == 0

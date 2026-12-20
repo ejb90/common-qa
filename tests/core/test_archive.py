@@ -62,7 +62,10 @@ def test_archive_round_trip_includes_inputs_artifacts_and_checksums(
 
     assert archive.path.name.startswith("20261121T120000Z_versions_v1_to_v2_")
     assert verify_comparison_archive(archive) == []
-    assert pd.read_parquet(archive.path / "runs.parquet")["comparison_role"].tolist() == ["base", "test"]
+    assert pd.read_parquet(archive.path / "runs.parquet")["comparison_role"].tolist() == [
+        "base",
+        "test",
+    ]
     assert (archive.path / "artifacts" / "base-1" / "series.csv").exists()
     assert "plotly" in (archive.path / "report.html").read_text(encoding="utf-8").lower()
     manifest = json.loads((archive.path / "manifest.json").read_text(encoding="utf-8"))
@@ -72,14 +75,22 @@ def test_archive_round_trip_includes_inputs_artifacts_and_checksums(
     assert "qa-user" in (archive.path / "report.html").read_text(encoding="utf-8")
 
     assert list_comparison_archives(tmp_path / "archives")[0].snapshot_id == archive.snapshot_id
-    assert list_comparison_archives_from_roots([tmp_path / "missing", tmp_path / "archives"])[0].path == archive.path
+    assert (
+        list_comparison_archives_from_roots([tmp_path / "missing", tmp_path / "archives"])[0].path
+        == archive.path
+    )
 
     preferred_root = tmp_path / "preferred"
     preferred_copy = preferred_root / archive.path.name
     shutil.copytree(archive.path, preferred_copy)
-    assert list_comparison_archives_from_roots([preferred_root, tmp_path / "archives"])[0].path == preferred_copy
+    assert (
+        list_comparison_archives_from_roots([preferred_root, tmp_path / "archives"])[0].path
+        == preferred_copy
+    )
 
-    assert find_comparison_archive(tmp_path / "archives", archive.snapshot_id[:6]).path == archive.path
+    assert (
+        find_comparison_archive(tmp_path / "archives", archive.snapshot_id[:6]).path == archive.path
+    )
     zip_path = tmp_path / "snapshot.zip"
     zip_path.write_bytes(comparison_archive_zip(archive))
     with ZipFile(zip_path) as snapshot_zip:
@@ -107,7 +118,9 @@ def test_archive_verification_reports_tampering(tmp_path: Path) -> None:
 def test_gate_archive_records_policy_junit_summary_and_report(tmp_path: Path) -> None:
     """Gate evidence is checksummed and visible in the immutable snapshot."""
     runs = pd.DataFrame([{"uid": "one", "model": "h2", "density": 1.0}])
-    policy = 'schema_version = 1\n[metrics.density]\ndirection = "increase"\nabsolute_tolerance = 0.1\n'
+    policy = (
+        'schema_version = 1\n[metrics.density]\ndirection = "increase"\nabsolute_tolerance = 0.1\n'
+    )
     junit = '<?xml version="1.0"?><testsuites tests="1" failures="1" />\n'
     archive = create_comparison_archive(
         tmp_path,
@@ -116,7 +129,9 @@ def test_gate_archive_records_policy_junit_summary_and_report(tmp_path: Path) ->
         test_label="v2",
         base_runs=runs,
         test_runs=runs.assign(uid="two", density=2.0),
-        comparison=pd.DataFrame([{"model": "h2", "metric": "density", "percent_difference": 100.0}]),
+        comparison=pd.DataFrame(
+            [{"model": "h2", "metric": "density", "percent_difference": 100.0}]
+        ),
         metrics=["density"],
         gate_policy_text=policy,
         gate_results_xml=junit,
@@ -218,7 +233,10 @@ def test_archive_discovery_ignores_invalid_manifests_and_checks_prefixes(tmp_pat
     (invalid / "manifest.json").write_text("not json", encoding="utf-8")
     assert list_comparison_archives(tmp_path) == []
 
-    for snapshot_id, created_at in (("abc111", "2026-01-01T00:00:00Z"), ("abc222", "2026-01-02T00:00:00Z")):
+    for snapshot_id, created_at in (
+        ("abc111", "2026-01-01T00:00:00Z"),
+        ("abc222", "2026-01-02T00:00:00Z"),
+    ):
         directory = tmp_path / snapshot_id
         directory.mkdir()
         (directory / "manifest.json").write_text(
@@ -230,7 +248,10 @@ def test_archive_discovery_ignores_invalid_manifests_and_checks_prefixes(tmp_pat
         find_comparison_archive(tmp_path, "abc")
     with pytest.raises(ValueError, match="No comparison"):
         find_comparison_archive(tmp_path, "missing")
-    assert find_comparison_archive_in_roots([tmp_path / "absent", tmp_path], "abc1").snapshot_id == "abc111"
+    assert (
+        find_comparison_archive_in_roots([tmp_path / "absent", tmp_path], "abc1").snapshot_id
+        == "abc111"
+    )
 
 
 @pytest.mark.parametrize(
@@ -264,7 +285,9 @@ def test_archive_verification_requires_checksum_file(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("data_format", ["parquet", "json", "csv", "all"])
 @pytest.mark.parametrize("archive_format", ["tar.gz", "zip"])
-def test_archive_format_choices_round_trip(tmp_path: Path, data_format: str, archive_format: str) -> None:
+def test_archive_format_choices_round_trip(
+    tmp_path: Path, data_format: str, archive_format: str
+) -> None:
     """Every data/compression pairing can be recovered without depending on Parquet."""
     import tarfile
     from io import BytesIO

@@ -26,13 +26,17 @@ def show_pie_charts(
 
     if value_choice == "run_count":
         pie_data = (
-            filtered.groupby(slice_by, as_index=False).agg(value=("uid", "count")).sort_values("value", ascending=False)
+            filtered.groupby(slice_by, as_index=False)
+            .agg(value=("uid", "count"))
+            .sort_values("value", ascending=False)
         )
         value_label = "run_count"
     else:
         metric = value_choice.removeprefix("sum_")
         pie_data = (
-            filtered.groupby(slice_by, as_index=False).agg(value=(metric, "sum")).sort_values("value", ascending=False)
+            filtered.groupby(slice_by, as_index=False)
+            .agg(value=(metric, "sum"))
+            .sort_values("value", ascending=False)
         )
         value_label = value_choice
 

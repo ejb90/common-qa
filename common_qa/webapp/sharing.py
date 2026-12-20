@@ -51,7 +51,9 @@ def save_view(root: str | Path, view: str, widgets: dict[str, Any]) -> str:
     """Write content-addressed settings atomically; identical settings reuse their ID."""
     if view not in SHARED_VIEWS:
         raise ValueError("Unsupported shared view")
-    payload = json.dumps({"version": 1, "view": view, "widgets": _encode_mapping(widgets)}, sort_keys=True).encode()
+    payload = json.dumps(
+        {"version": 1, "view": view, "widgets": _encode_mapping(widgets)}, sort_keys=True
+    ).encode()
     if len(payload) > MAX_LINK_BYTES:
         raise ValueError("Comparison selections exceed the sharing size limit")
     identifier = hashlib.sha256(payload).hexdigest()[:32]
@@ -129,8 +131,14 @@ def shared_key(
     elif kind == "bool":
         valid = isinstance(value, bool)
     elif kind == "number":
-        valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
-        valid = valid and (minimum is None or value >= minimum) and (maximum is None or value <= maximum)
+        valid = (
+            isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        )
+        valid = (
+            valid
+            and (minimum is None or value >= minimum)
+            and (maximum is None or value <= maximum)
+        )
     else:
         valid = value in list(options) if options is not None else False
     if valid:
@@ -167,7 +175,9 @@ def shared_view(settings: dict[str, Any], view: str) -> Iterator[None]:
     finally:
         _active.reset(token)
     if active.unavailable:
-        st.warning("Some shared selections are no longer available in this database and were reset to defaults.")
+        st.warning(
+            "Some shared selections are no longer available in this database and were reset to defaults."
+        )
     if st.query_params.get("view") != view:
         st.query_params.pop("selection", None)
         return
@@ -181,4 +191,6 @@ def shared_view(settings: dict[str, Any], view: str) -> Iterator[None]:
     if st.query_params.get("selection") != identifier:
         st.query_params["selection"] = identifier
     st.session_state["_shared_view_marker"] = (view, identifier)
-    st.caption("Link ready — copy the browser address to share these selections. Results use the current database.")
+    st.caption(
+        "Link ready — copy the browser address to share these selections. Results use the current database."
+    )

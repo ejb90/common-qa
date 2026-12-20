@@ -43,10 +43,14 @@ def collection_parameter_columns(
         "modified",
     ]
     available_columns = [
-        column for column in runs.columns if column not in excluded_columns and not runs[column].dropna().empty
+        column
+        for column in runs.columns
+        if column not in excluded_columns and not runs[column].dropna().empty
     ]
     ordered_columns = [column for column in preferred_columns if column in available_columns]
-    ordered_columns.extend(sorted(column for column in available_columns if column not in ordered_columns))
+    ordered_columns.extend(
+        sorted(column for column in available_columns if column not in ordered_columns)
+    )
     return ordered_columns
 
 
@@ -254,7 +258,11 @@ def show_collection_comparison_result(
     if comparison.empty:
         st.info("No models are present in both selected collections.")
         show_comparison_heatmap(
-            base_runs, test_runs, settings, f"{key_prefix}_heatmap", complete_selection=complete_selection
+            base_runs,
+            test_runs,
+            settings,
+            f"{key_prefix}_heatmap",
+            complete_selection=complete_selection,
         )
         return
 
@@ -330,13 +338,19 @@ def show_collection_comparison_result(
         test_label=test_label,
         base_runs=base_runs,
         test_runs=test_runs,
-        comparison=build_collection_metric_deltas(base_runs, base_label, test_runs, test_label, metrics),
+        comparison=build_collection_metric_deltas(
+            base_runs, base_label, test_runs, test_label, metrics
+        ),
         metrics=metrics,
         key=f"{key_prefix}_archive",
     )
 
     show_comparison_heatmap(
-        base_runs, test_runs, settings, f"{key_prefix}_heatmap", complete_selection=complete_selection
+        base_runs,
+        test_runs,
+        settings,
+        f"{key_prefix}_heatmap",
+        complete_selection=complete_selection,
     )
 
 
@@ -367,14 +381,15 @@ def show_compare_collection(
         key=shared_key("compare_collection_parameter", parameter_columns),
     )
     match_mode = "Exact values"
-    if not pd.api.types.is_datetime64_any_dtype(filtered[selected_field]) and not pd.api.types.is_bool_dtype(
+    if not pd.api.types.is_datetime64_any_dtype(
         filtered[selected_field]
-    ):
+    ) and not pd.api.types.is_bool_dtype(filtered[selected_field]):
         match_mode = st.selectbox(
             "Match",
             ["Exact values", "Starts with", "Contains", "Regex", "Non-empty"],
             key=shared_key(
-                "compare_collection_match_mode", ["Exact values", "Starts with", "Contains", "Regex", "Non-empty"]
+                "compare_collection_match_mode",
+                ["Exact values", "Starts with", "Contains", "Regex", "Non-empty"],
             ),
         )
 

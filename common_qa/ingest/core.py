@@ -74,19 +74,29 @@ def is_tar_archive(path: Path) -> bool:
     return path.name.lower().endswith(TAR_ARCHIVE_SUFFIXES)
 
 
-def archive_metadata_member(tar: tarfile.TarFile, metadata_path: str | Path | None) -> tarfile.TarInfo:
+def archive_metadata_member(
+    tar: tarfile.TarFile, metadata_path: str | Path | None
+) -> tarfile.TarInfo:
     """Select one metadata JSON file from an open artifact archive."""
-    json_members = [member for member in tar.getmembers() if member.isfile() and member.name.lower().endswith(".json")]
+    json_members = [
+        member
+        for member in tar.getmembers()
+        if member.isfile() and member.name.lower().endswith(".json")
+    ]
     if metadata_path is not None:
         requested_name = Path(metadata_path).as_posix().removeprefix("./")
-        matches = [member for member in json_members if member.name.removeprefix("./") == requested_name]
+        matches = [
+            member for member in json_members if member.name.removeprefix("./") == requested_name
+        ]
         if not matches:
             raise ValueError(f"Metadata JSON was not found in archive: {requested_name}")
         if len(matches) > 1:
             raise ValueError(f"Archive contains duplicate metadata member: {requested_name}")
         return matches[0]
 
-    metadata_members = [member for member in json_members if Path(member.name).name.lower() == "metadata.json"]
+    metadata_members = [
+        member for member in json_members if Path(member.name).name.lower() == "metadata.json"
+    ]
     candidates = metadata_members or json_members
     if not candidates:
         raise ValueError("Archive does not contain a metadata JSON file")
@@ -117,9 +127,13 @@ def read_archive_metadata(archive_path: Path, metadata_path: str | Path | None) 
     return metadata
 
 
-def read_directory_metadata(artifact_path: Path, metadata_path: str | Path | None) -> dict[str, Any]:
+def read_directory_metadata(
+    artifact_path: Path, metadata_path: str | Path | None
+) -> dict[str, Any]:
     """Read a metadata object associated with an artifact directory."""
-    json_path = Path(metadata_path) if metadata_path is not None else artifact_path / "metadata.json"
+    json_path = (
+        Path(metadata_path) if metadata_path is not None else artifact_path / "metadata.json"
+    )
     if not json_path.is_file():
         raise ValueError(f"Metadata JSON does not exist: {json_path}")
     try:
@@ -174,7 +188,9 @@ def table_columns(connection: duckdb.DuckDBPyConnection, table_name: str) -> dic
     """Return a table's columns and DuckDB types."""
     return {
         str(name): str(type_name)
-        for name, type_name, *_ in connection.execute(f"DESCRIBE {quote_identifier(table_name)}").fetchall()
+        for name, type_name, *_ in connection.execute(
+            f"DESCRIBE {quote_identifier(table_name)}"
+        ).fetchall()
     }
 
 
@@ -194,7 +210,9 @@ def configured_column_types(settings: dict[str, Any]) -> dict[str, str]:
         configured_name = str(type_name).upper()
         if configured_name not in CONFIGURED_TYPE_ALIASES:
             supported = ", ".join(sorted(CONFIGURED_TYPE_ALIASES))
-            raise ValueError(f"Unsupported configured type for `{column}`: {type_name}. Supported types: {supported}")
+            raise ValueError(
+                f"Unsupported configured type for `{column}`: {type_name}. Supported types: {supported}"
+            )
         validated[str(column)] = CONFIGURED_TYPE_ALIASES[configured_name]
     return validated
 
@@ -202,7 +220,9 @@ def configured_column_types(settings: dict[str, Any]) -> dict[str, str]:
 def required_columns(settings: dict[str, Any]) -> list[str]:
     """Return the validated list of required stored columns."""
     required = settings["input"].get("required", ["uid", "model", "version", "date"])
-    if not isinstance(required, list) or not all(isinstance(column, str) and column for column in required):
+    if not isinstance(required, list) or not all(
+        isinstance(column, str) and column for column in required
+    ):
         raise ValueError("Ingestion setting `input.required` must be a list of column names")
     return list(dict.fromkeys(required))
 
@@ -216,13 +236,17 @@ def validate_required_values(row: dict[str, Any], required: list[str]) -> None:
     """Reject rows with missing required values or an invalid canonical date."""
     missing = [column for column in required if column not in row or value_is_missing(row[column])]
     if missing:
-        raise ValueError("Missing required metadata field(s): " + ", ".join(f"`{column}`" for column in missing))
+        raise ValueError(
+            "Missing required metadata field(s): " + ", ".join(f"`{column}`" for column in missing)
+        )
 
     if "date" in row:
         try:
             pd.to_datetime(row["date"], errors="raise")
         except (TypeError, ValueError) as error:
-            raise ValueError(f"Metadata field `date` is not a valid date or timestamp: {row['date']}") from error
+            raise ValueError(
+                f"Metadata field `date` is not a valid date or timestamp: {row['date']}"
+            ) from error
 
 
 def matching_run_rows(
@@ -280,9 +304,13 @@ def handle_uid_conflict(
     if clobber:
         return len(matches)
     if len(matches) > 1:
-        raise ValueError(f"Run UID `{uid}` already has {len(matches)} rows; repair duplicates before ingesting")
+        raise ValueError(
+            f"Run UID `{uid}` already has {len(matches)} rows; repair duplicates before ingesting"
+        )
     if not force:
-        raise ValueError(f"Run UID `{uid}` already exists; use --force only to replace an incomplete run")
+        raise ValueError(
+            f"Run UID `{uid}` already exists; use --force only to replace an incomplete run"
+        )
     if not stored_row_is_incomplete(selected_columns, matches[0], required):
         raise ValueError(f"Run UID `{uid}` is complete and cannot be replaced with --force")
     return 1
@@ -321,7 +349,9 @@ def reconciled_column_type(
     if (existing_is_integer or existing_is_float) and (target_is_integer or target_is_float):
         return existing
 
-    raise ValueError(f"Column `{column}` has incompatible types: existing {existing_type}, incoming {incoming_type}")
+    raise ValueError(
+        f"Column `{column}` has incompatible types: existing {existing_type}, incoming {incoming_type}"
+    )
 
 
 def validate_incoming_type(
@@ -341,15 +371,22 @@ def validate_incoming_type(
     compatible = incoming == target
     compatible |= target_is_float and (incoming_is_integer or incoming_is_float)
     compatible |= target_is_integer and incoming_is_integer
-    compatible |= target in {"DATE", "JSON", "TIMESTAMP", "TIMESTAMP WITH TIME ZONE"} and incoming == "VARCHAR"
+    compatible |= (
+        target in {"DATE", "JSON", "TIMESTAMP", "TIMESTAMP WITH TIME ZONE"}
+        and incoming == "VARCHAR"
+    )
     if not compatible:
-        raise ValueError(f"Column `{column}` cannot be stored as {target_type}; incoming type is {incoming_type}")
+        raise ValueError(
+            f"Column `{column}` cannot be stored as {target_type}; incoming type is {incoming_type}"
+        )
 
     cast_is_valid = connection.execute(
         f"SELECT TRY_CAST({quote_identifier(column)} AS {target}) IS NOT NULL FROM incoming_run"
     ).fetchone()
     if not cast_is_valid or not cast_is_valid[0]:
-        raise ValueError(f"Column `{column}` contains a value that cannot be stored as {target_type}")
+        raise ValueError(
+            f"Column `{column}` contains a value that cannot be stored as {target_type}"
+        )
 
 
 def append_row(
@@ -365,9 +402,12 @@ def append_row(
     connection.register("incoming_run", incoming)
     try:
         incoming_columns = table_columns(connection, "incoming_run")
-        existing_columns = table_columns(connection, table_name) if table_exists(connection, table_name) else {}
+        existing_columns = (
+            table_columns(connection, table_name) if table_exists(connection, table_name) else {}
+        )
         target_columns = {
-            column: configured_types.get(column, incoming_type) for column, incoming_type in incoming_columns.items()
+            column: configured_types.get(column, incoming_type)
+            for column, incoming_type in incoming_columns.items()
         }
         for column, configured_type in configured_types.items():
             target_columns.setdefault(column, configured_type)
@@ -408,7 +448,8 @@ def append_row(
 
         if not existing_columns:
             definitions = ", ".join(
-                f"{quote_identifier(column)} {type_name}" for column, type_name in target_columns.items()
+                f"{quote_identifier(column)} {type_name}"
+                for column, type_name in target_columns.items()
             )
             connection.execute(f"CREATE TABLE {quote_identifier(table_name)} ({definitions})")
         else:
@@ -429,8 +470,12 @@ def append_row(
                 [str(replace_uid)],
             )
         columns = ", ".join(quote_identifier(column) for column in row)
-        values = ", ".join(f"CAST({quote_identifier(column)} AS {target_columns[column]})" for column in row)
-        connection.execute(f"INSERT INTO {quote_identifier(table_name)} ({columns}) SELECT {values} FROM incoming_run")
+        values = ", ".join(
+            f"CAST({quote_identifier(column)} AS {target_columns[column]})" for column in row
+        )
+        connection.execute(
+            f"INSERT INTO {quote_identifier(table_name)} ({columns}) SELECT {values} FROM incoming_run"
+        )
         return inferred_types
     finally:
         connection.unregister("incoming_run")
@@ -450,12 +495,16 @@ def refresh_summary(
     expressions = ["CURRENT_TIMESTAMP AS refreshed_at", "COUNT(*) AS run_count"]
     for column in summary_settings.get("distinct_columns", []):
         if column in columns:
-            expressions.append(f"COUNT(DISTINCT {quote_identifier(column)}) AS {quote_identifier(f'{column}_count')}")
+            expressions.append(
+                f"COUNT(DISTINCT {quote_identifier(column)}) AS {quote_identifier(f'{column}_count')}"
+            )
     for column in summary_settings.get("mean_columns", []):
         type_name = columns.get(column, "").upper()
         if not type_name.startswith(NUMERIC_TYPE_PREFIXES):
             continue
-        expressions.append(f"AVG({quote_identifier(column)}) AS {quote_identifier(f'mean_{column}')}")
+        expressions.append(
+            f"AVG({quote_identifier(column)}) AS {quote_identifier(f'mean_{column}')}"
+        )
 
     connection.execute(
         f"CREATE OR REPLACE TABLE {quote_identifier(summary_table)} AS "
@@ -471,8 +520,12 @@ def _prepare_row(
     """Read and validate one input before it is added to a transaction."""
     artifact_path = Path(artifact_dir)
     if isinstance(metadata_path, dict):
-        if not (artifact_path.is_dir() or (artifact_path.is_file() and is_tar_archive(artifact_path))):
-            raise ValueError(f"Artifact path does not exist or is not a supported archive: {artifact_path}")
+        if not (
+            artifact_path.is_dir() or (artifact_path.is_file() and is_tar_archive(artifact_path))
+        ):
+            raise ValueError(
+                f"Artifact path does not exist or is not a supported archive: {artifact_path}"
+            )
         metadata = metadata_path
     elif artifact_path.is_dir():
         metadata = read_directory_metadata(artifact_path, metadata_path)

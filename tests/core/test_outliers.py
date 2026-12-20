@@ -22,7 +22,9 @@ def test_outlier_scoring_is_robust_and_groups_model_version_peers() -> None:
     """Extreme values cannot shift the baseline to another model's typical scale."""
     runs = cohort([9, 10, 10, 11, 100])
     other = cohort([99, 100, 100, 101, 102]).assign(model="b", uid=lambda frame: "b-" + frame.uid)
-    later = cohort([999, 1000, 1000, 1001, 1002]).assign(version="v2", uid=lambda frame: "v2-" + frame.uid)
+    later = cohort([999, 1000, 1000, 1001, 1002]).assign(
+        version="v2", uid=lambda frame: "v2-" + frame.uid
+    )
     scores = score_outlier_runs(pd.concat([runs, other, later]), ["score"])
     flagged = scores[scores.status == "outlier"]
     assert flagged.uid.tolist() == ["run-4"]

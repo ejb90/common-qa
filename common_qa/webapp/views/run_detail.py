@@ -24,7 +24,9 @@ def show_run_detail(
         return
 
     if st.query_params.get("run"):
-        st.caption("Opened the exact linked UID independently of shared filters and recent-run limits.")
+        st.caption(
+            "Opened the exact linked UID independently of shared filters and recent-run limits."
+        )
         st.link_button("Browse filtered runs", "?view=run_detail")
 
     run_options = filtered.sort_values(

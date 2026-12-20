@@ -151,9 +151,13 @@ def _canonical_columns(
     source_names = {name for name, _ in described_columns}
     missing = [source for source in aliases.values() if source not in source_names]
     if missing:
-        raise ValueError("Missing configured database column(s): " + ", ".join(f"`{name}`" for name in missing))
+        raise ValueError(
+            "Missing configured database column(s): " + ", ".join(f"`{name}`" for name in missing)
+        )
     collisions = [
-        canonical for canonical, source in aliases.items() if source != canonical and canonical in source_names
+        canonical
+        for canonical, source in aliases.items()
+        if source != canonical and canonical in source_names
     ]
     if collisions:
         raise ValueError(
@@ -194,7 +198,9 @@ def load_run_schema(
     del generation
     with _connect(_resolved_source(db_path, revision)) as connection:
         described = connection.execute("DESCRIBE runs").fetchall()
-    canonical = _canonical_columns([(str(row[0]), str(row[1])) for row in described], model_column, version_column)
+    canonical = _canonical_columns(
+        [(str(row[0]), str(row[1])) for row in described], model_column, version_column
+    )
     columns = tuple(name for _, name, _ in canonical)
     metrics = tuple(
         name
@@ -210,11 +216,17 @@ def _projection_sql(
     available: list[tuple[str, str, str]],
     requested_columns: tuple[str, ...] | None,
 ) -> str:
-    selected = available if requested_columns is None else [item for item in available if item[1] in requested_columns]
+    selected = (
+        available
+        if requested_columns is None
+        else [item for item in available if item[1] in requested_columns]
+    )
     if requested_columns is not None:
         missing = set(requested_columns) - {name for _, name, _ in selected}
         if missing:
-            raise ValueError("Unknown run column(s): " + ", ".join(f"`{name}`" for name in sorted(missing)))
+            raise ValueError(
+                "Unknown run column(s): " + ", ".join(f"`{name}`" for name in sorted(missing))
+            )
     expressions = []
     for source, canonical, _ in selected:
         expression = _quote_identifier(source)
@@ -246,7 +258,9 @@ def _where_sql(
             else:
                 clauses.append("FALSE")
         for column, value in filters.metadata:
-            clauses.append(f"contains(lower(CAST({_quote_identifier(column)} AS VARCHAR)), lower(?))")
+            clauses.append(
+                f"contains(lower(CAST({_quote_identifier(column)} AS VARCHAR)), lower(?))"
+            )
             parameters.append(value)
         if filters.step is not None:
             clauses.append('CAST("step" AS VARCHAR) = ?')
@@ -258,7 +272,9 @@ def _where_sql(
             clauses.append(f"{_quote_identifier('date')} < ? + INTERVAL 1 DAY")
             parameters.append(filters.end_date)
     if search and search_columns:
-        expressions = (f"CAST({_quote_identifier(column)} AS VARCHAR) ILIKE ?" for column in search_columns)
+        expressions = (
+            f"CAST({_quote_identifier(column)} AS VARCHAR) ILIKE ?" for column in search_columns
+        )
         clauses.append("(" + " OR ".join(expressions) + ")")
         parameters.extend([f"%{search}%"] * len(search_columns))
     return (" WHERE " + " AND ".join(clauses) if clauses else ""), parameters
@@ -270,7 +286,9 @@ def _described_columns(
     version_column: str,
 ) -> list[tuple[str, str, str]]:
     rows = connection.execute("DESCRIBE runs").fetchall()
-    return _canonical_columns([(str(row[0]), str(row[1])) for row in rows], model_column, version_column)
+    return _canonical_columns(
+        [(str(row[0]), str(row[1])) for row in rows], model_column, version_column
+    )
 
 
 @st.cache_data(show_spinner=False, max_entries=DATABASE_CACHE_MAX_ENTRIES)
@@ -405,7 +423,9 @@ def count_runs(
             search=search,
             search_columns=search_columns,
         )
-        return int(connection.execute(f"SELECT COUNT(*) FROM runs{where}", parameters).fetchone()[0])
+        return int(
+            connection.execute(f"SELECT COUNT(*) FROM runs{where}", parameters).fetchone()[0]
+        )
 
 
 @st.cache_data(show_spinner=False, max_entries=DATABASE_CACHE_MAX_ENTRIES)
@@ -540,7 +560,9 @@ def select_run_filters(
         )
         metadata = []
         for field in fields:
-            value = st.text_input(f"{field} contains", key=shared_key(f"shared_filter_value:{field}", kind="text"))
+            value = st.text_input(
+                f"{field} contains", key=shared_key(f"shared_filter_value:{field}", kind="text")
+            )
             if value:
                 metadata.append((field, value))
         selected_metrics = st.multiselect(
@@ -555,7 +577,9 @@ def select_run_filters(
             value=(options.min_date, options.max_date),
             min_value=options.min_date,
             max_value=options.max_date,
-            key=shared_key("shared_dates", kind="dates", minimum=options.min_date, maximum=options.max_date),
+            key=shared_key(
+                "shared_dates", kind="dates", minimum=options.min_date, maximum=options.max_date
+            ),
         )
     start_date, end_date = date_range if len(date_range) == 2 else (None, None)
     return RunFilters(

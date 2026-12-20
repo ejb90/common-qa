@@ -82,7 +82,11 @@ def regression_heatmap(cells: pd.DataFrame, metrics: list[str]) -> go.Figure:
                 [2 / 3 + 0.000001, "#ef4444"],
                 [1, "#991b1b"],
             ],
-            colorbar={"title": "Limit used", "tickvals": [-1, 0, 1, 2], "ticktext": ["Unknown", "0x", "1x", "2x+"]},
+            colorbar={
+                "title": "Limit used",
+                "tickvals": [-1, 0, 1, 2],
+                "ticktext": ["Unknown", "0x", "1x", "2x+"],
+            },
         )
     )
     fig.update_layout(
@@ -95,7 +99,9 @@ def regression_heatmap(cells: pd.DataFrame, metrics: list[str]) -> go.Figure:
     return fig
 
 
-def show_regression_heatmap(base: pd.DataFrame, test: pd.DataFrame, policy: GatePolicy, key: str) -> None:
+def show_regression_heatmap(
+    base: pd.DataFrame, test: pd.DataFrame, policy: GatePolicy, key: str
+) -> None:
     """Show policy-normalized results, including absent or invalid observations."""
     cells = regression_cells(base, test, policy)
     if cells.empty:
@@ -110,12 +116,19 @@ def show_regression_heatmap(base: pd.DataFrame, test: pd.DataFrame, policy: Gate
 
 
 def show_comparison_heatmap(
-    base: pd.DataFrame, test: pd.DataFrame, settings: dict[str, Any], key: str, *, complete_selection: bool = True
+    base: pd.DataFrame,
+    test: pd.DataFrame,
+    settings: dict[str, Any],
+    key: str,
+    *,
+    complete_selection: bool = True,
 ) -> None:
     """Add policy selection and a regression matrix to an existing comparison page."""
     st.subheader("Regression heatmap")
     if not complete_selection:
-        st.info("Narrow the shared filters below the analytical row limit to evaluate a complete selection.")
+        st.info(
+            "Narrow the shared filters below the analytical row limit to evaluate a complete selection."
+        )
         return
     policy = select_heatmap_policy(settings, f"{key}_policy")
     if policy:
@@ -123,12 +136,19 @@ def show_comparison_heatmap(
 
 
 def show_model_evidence(
-    runs: pd.DataFrame, settings: dict[str, Any], metrics: list[str], key: str, *, complete_selection: bool = True
+    runs: pd.DataFrame,
+    settings: dict[str, Any],
+    metrics: list[str],
+    key: str,
+    *,
+    complete_selection: bool = True,
 ) -> None:
     """Compare evidence coverage and policy stability across models and releases."""
     with st.expander("Model coverage and stability", expanded=False):
         if not complete_selection:
-            st.info("Narrow the shared filters below the analytical row limit to show complete coverage and stability.")
+            st.info(
+                "Narrow the shared filters below the analytical row limit to show complete coverage and stability."
+            )
             return
         if runs.empty:
             st.info("No runs match the current filters.")
@@ -157,7 +177,9 @@ def show_model_evidence(
             return
         if mode == "Coverage":
             metric = st.selectbox(
-                "Count", ["All runs", *metrics], key=shared_key(f"{key}_metric", ["All runs", *metrics])
+                "Count",
+                ["All runs", *metrics],
+                key=shared_key(f"{key}_metric", ["All runs", *metrics]),
             )
             cells = coverage_cells(shown, None if metric == "All runs" else metric)
             matrix = (
@@ -179,12 +201,16 @@ def show_model_evidence(
                     colorbar={"title": "Count"},
                 )
             )
-            st.caption("Counts show available evidence, not quality. Metric counts exclude null and non-finite values.")
+            st.caption(
+                "Counts show available evidence, not quality. Metric counts exclude null and non-finite values."
+            )
         else:
             policy = select_heatmap_policy(settings, f"{key}_policy")
             if policy is None:
                 return
-            reference = st.selectbox("Reference version", versions, key=shared_key(f"{key}_reference", versions))
+            reference = st.selectbox(
+                "Reference version", versions, key=shared_key(f"{key}_reference", versions)
+            )
             minimum = st.number_input(
                 "Minimum valid runs per model, version and parameter",
                 min_value=1,
@@ -193,7 +219,10 @@ def show_model_evidence(
                 key=shared_key(f"{key}_minimum", kind="number", minimum=1),
             )
             cells = stability_cells(
-                runs[runs["version"].astype(str).isin([reference, *shown_versions])], policy, reference, int(minimum)
+                runs[runs["version"].astype(str).isin([reference, *shown_versions])],
+                policy,
+                reference,
+                int(minimum),
             )
             cells = cells[cells["version"].isin(shown_versions)]
             matrix = cells.pivot(index="model", columns="version", values="pass_rate").reindex(
@@ -203,7 +232,9 @@ def show_model_evidence(
                 cells.assign(
                     label=cells.apply(
                         lambda row: (
-                            row["reason"] if pd.isna(row["pass_rate"]) else f"{row['passed']}/{row['rules']} pass"
+                            row["reason"]
+                            if pd.isna(row["pass_rate"])
+                            else f"{row['passed']}/{row['rules']} pass"
                         ),
                         axis=1,
                     )
@@ -214,7 +245,10 @@ def show_model_evidence(
             evidence = (
                 cells.assign(
                     detail=cells.apply(
-                        lambda row: f"{row['reason']}; minimum finite samples: {row['minimum_valid_samples']}", axis=1
+                        lambda row: (
+                            f"{row['reason']}; minimum finite samples: {row['minimum_valid_samples']}"
+                        ),
+                        axis=1,
                     )
                 )
                 .pivot(index="model", columns="version", values="detail")
@@ -227,10 +261,17 @@ def show_model_evidence(
                     z=matrix.astype(float).fillna(-1).to_numpy(),
                     text=labels.fillna("Insufficient evidence").to_numpy(),
                     texttemplate="%{text}",
-                    customdata=evidence.fillna("No runs in reference or displayed versions").to_numpy(),
+                    customdata=evidence.fillna(
+                        "No runs in reference or displayed versions"
+                    ).to_numpy(),
                     zmin=-1,
                     zmax=100,
-                    colorscale=[[0, "#64748b"], [1 / 101, "#b91c1c"], [0.5, "#facc15"], [1, "#15803d"]],
+                    colorscale=[
+                        [0, "#64748b"],
+                        [1 / 101, "#b91c1c"],
+                        [0.5, "#facc15"],
+                        [1, "#15803d"],
+                    ],
                     hovertemplate="Model: %{y}<br>Version: %{x}<br>%{text}<br>%{customdata}<extra></extra>",
                     colorbar={"title": "Rules passing (%)", "tickvals": [0, 50, 100]},
                 )

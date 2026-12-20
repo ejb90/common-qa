@@ -17,7 +17,9 @@ PACKAGE_NAME = "common_qa.webapp"
 
 def deep_merge_settings(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """Handle deep merge settings."""
-    merged = {key: value.copy() if isinstance(value, dict) else value for key, value in base.items()}
+    merged = {
+        key: value.copy() if isinstance(value, dict) else value for key, value in base.items()
+    }
     for key, value in override.items():
         if isinstance(value, dict) and isinstance(merged.get(key), dict):
             merged[key] = deep_merge_settings(merged[key], value)
@@ -60,7 +62,9 @@ def load_settings(settings_path: str | Path | None = None) -> dict[str, Any]:
     return deep_merge_settings(settings, load_toml_file(override_path))
 
 
-def configured_metrics(configured: list[str], available: list[str], fallback: list[str]) -> list[str]:
+def configured_metrics(
+    configured: list[str], available: list[str], fallback: list[str]
+) -> list[str]:
     """Handle configured metrics."""
     selected = [metric for metric in configured if metric in available]
     if selected:

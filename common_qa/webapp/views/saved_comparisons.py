@@ -36,7 +36,9 @@ def show_saved_comparisons(settings: dict[str, Any]) -> None:
     requested_id = st.query_params.get("comparison")
     selected_index = snapshot_ids.index(requested_id) if requested_id in snapshot_ids else 0
     if requested_id and requested_id not in snapshot_ids:
-        st.warning(f"The linked comparison `{requested_id}` was not found in the configured archive locations.")
+        st.warning(
+            f"The linked comparison `{requested_id}` was not found in the configured archive locations."
+        )
     selected_id = st.selectbox(
         "Saved comparison",
         snapshot_ids,
@@ -68,7 +70,9 @@ def show_saved_comparisons(settings: dict[str, Any]) -> None:
             st.write(failure)
         if not failures:
             with st.expander("Evaluated policy"):
-                st.code((archive.path / "gate-policy.toml").read_text(encoding="utf-8"), language="toml")
+                st.code(
+                    (archive.path / "gate-policy.toml").read_text(encoding="utf-8"), language="toml"
+                )
             st.download_button(
                 "Download evaluated policy TOML",
                 (archive.path / "gate-policy.toml").read_bytes(),
@@ -82,9 +86,15 @@ def show_saved_comparisons(settings: dict[str, Any]) -> None:
                 mime="application/xml",
             )
     st.subheader("Comparison")
-    st.dataframe(read_archive_table(archive, "comparison"), use_container_width=True, hide_index=True)
+    st.dataframe(
+        read_archive_table(archive, "comparison"), use_container_width=True, hide_index=True
+    )
     with st.expander("Recorded input runs"):
         st.dataframe(read_archive_table(archive, "runs"), use_container_width=True, hide_index=True)
-    archive_format = st.selectbox("Download archive format", list(ARCHIVE_FORMATS), key="saved_archive_format")
-    st.caption(f"Stored data format: {archive.manifest.get('data_format', 'legacy Parquet and CSV')}.")
+    archive_format = st.selectbox(
+        "Download archive format", list(ARCHIVE_FORMATS), key="saved_archive_format"
+    )
+    st.caption(
+        f"Stored data format: {archive.manifest.get('data_format', 'legacy Parquet and CSV')}."
+    )
     show_archive_download(archive, "saved_comparison_download", archive_format=archive_format)

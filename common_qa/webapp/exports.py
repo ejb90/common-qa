@@ -61,7 +61,9 @@ def select_archive_formats(settings: dict[str, object], key: str) -> ArchiveOpti
     """Offer independent choices for portable compression and stored table formats."""
     archive_settings = settings.get("archive", {})
     try:
-        defaults = ArchiveOptions.from_mapping(archive_settings if isinstance(archive_settings, dict) else {})
+        defaults = ArchiveOptions.from_mapping(
+            archive_settings if isinstance(archive_settings, dict) else {}
+        )
     except ValueError as error:
         st.error(f"Invalid archive settings: {error}")
         return None
@@ -77,14 +79,20 @@ def select_archive_formats(settings: dict[str, object], key: str) -> ArchiveOpti
         DATA_FORMATS,
         index=DATA_FORMATS.index(defaults.data_format),
         format_func=lambda value: (
-            "All (Parquet, JSON, CSV)" if value == "all" else value.upper() if value in {"csv", "json"} else "Parquet"
+            "All (Parquet, JSON, CSV)"
+            if value == "all"
+            else value.upper()
+            if value in {"csv", "json"}
+            else "Parquet"
         ),
         key=f"{key}_data_format",
     )
     return ArchiveOptions(archive_format, data_format)
 
 
-def show_archive_download(archive: ComparisonArchive, key: str, *, archive_format: str | None = None) -> None:
+def show_archive_download(
+    archive: ComparisonArchive, key: str, *, archive_format: str | None = None
+) -> None:
     """Download the saved files using their selected portable archive format."""
     archive_format = archive_format or archive.manifest.get("archive_format", "tar.gz")
     st.download_button(
@@ -169,7 +177,9 @@ def _show_archive_controls(
         tuple(metrics),
     )
     with st.container():
-        st.caption("Save the selected runs, calculated results, standalone report, and integrity checks together.")
+        st.caption(
+            "Save the selected runs, calculated results, standalone report, and integrity checks together."
+        )
         if st.button("Save comparison snapshot", key=f"{key}_save", use_container_width=True):
             archive = create_comparison_archive(
                 archive_root,

@@ -102,7 +102,9 @@ def check_artifact_file(path: Path, root: Path, limits: ArtifactLimits) -> Path:
         raise ValueError(f"Artifact is not a regular file: {path}")
     size = resolved.stat().st_size
     if size > limits.max_file_bytes:
-        raise ValueError(f"Artifact file exceeds max_file_bytes ({size} > {limits.max_file_bytes}): {path}")
+        raise ValueError(
+            f"Artifact file exceeds max_file_bytes ({size} > {limits.max_file_bytes}): {path}"
+        )
     return resolved
 
 
@@ -122,7 +124,9 @@ def iter_artifact_files(path: Path, limits: ArtifactLimits) -> Iterator[Path]:
         current_path = Path(current)
         symlinked_directories = [name for name in directories if (current_path / name).is_symlink()]
         if symlinked_directories:
-            raise ValueError(f"Artifact directory contains a symlink: {current_path / symlinked_directories[0]}")
+            raise ValueError(
+                f"Artifact directory contains a symlink: {current_path / symlinked_directories[0]}"
+            )
         directories.sort()
         files_in_directory.sort()
         for name in files_in_directory:

@@ -29,7 +29,11 @@ def show_models_tab(
     """Handle show models tab."""
     tab_filtered = modified_filtered_runs(filtered, "models")
     show_model_evidence(
-        tab_filtered, settings, evidence_metrics or metrics, "models_evidence", complete_selection=complete_selection
+        tab_filtered,
+        settings,
+        evidence_metrics or metrics,
+        "models_evidence",
+        complete_selection=complete_selection,
     )
     show_tab_summary(tab_filtered, settings, "models", metrics)
     show_model_tables(tab_filtered, metrics, plot_height)
@@ -78,7 +82,9 @@ def show_model_version_plot(
         sorted(filtered["model"].unique()),
         key=shared_key("models_plot_model", sorted(filtered["model"].unique())),
     )
-    selected_metric = st.selectbox("Model plot metric", metrics, key=shared_key("models_plot_metric", metrics))
+    selected_metric = st.selectbox(
+        "Model plot metric", metrics, key=shared_key("models_plot_metric", metrics)
+    )
     model_data = filtered[filtered["model"] == selected_model]
 
     version_order = sorted(model_data["version"].unique(), key=Version)

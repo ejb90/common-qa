@@ -72,7 +72,14 @@ def score_outlier_runs(
             )
     scores = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
     if not scores.empty:
-        for column in ("value", "peer_median", "peer_mad", "delta", "percentage_delta", "modified_z"):
+        for column in (
+            "value",
+            "peer_median",
+            "peer_mad",
+            "delta",
+            "percentage_delta",
+            "modified_z",
+        ):
             scores[column] = pd.to_numeric(scores[column], errors="coerce").astype(float)
     return scores
 

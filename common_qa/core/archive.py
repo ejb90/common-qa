@@ -62,7 +62,9 @@ class ArchiveOptions:
         return cls(values.get("archive_format", "tar.gz"), values.get("data_format", "parquet"))
 
 
-def _write_archive_table(frame: pd.DataFrame, directory: Path, name: str, data_format: str) -> dict[str, str]:
+def _write_archive_table(
+    frame: pd.DataFrame, directory: Path, name: str, data_format: str
+) -> dict[str, str]:
     """Write the requested representations of one table with a typed CSV schema."""
     files = {}
     formats = DATA_FORMATS[:-1] if data_format == "all" else (data_format,)
@@ -72,7 +74,14 @@ def _write_archive_table(frame: pd.DataFrame, directory: Path, name: str, data_f
         if format_name == "parquet":
             frame.to_parquet(path, index=False)
         elif format_name == "json":
-            frame.to_json(path, orient="table", index=False, date_format="iso", date_unit="ns", double_precision=15)
+            frame.to_json(
+                path,
+                orient="table",
+                index=False,
+                date_format="iso",
+                date_unit="ns",
+                double_precision=15,
+            )
         else:
             null_marker = f"~{uuid4().hex[:6]}~"
             while frame.astype(str).eq(null_marker).any().any():
@@ -207,11 +216,16 @@ code { background: #f2f4f7; padding: 0.1rem 0.25rem; }
                 )
             )
     elif {"metric", "percent_difference"}.issubset(comparison.columns):
-        figures.append(px.bar(comparison, x="metric", y="percent_difference", title="Test minus base (%)"))
+        figures.append(
+            px.bar(comparison, x="metric", y="percent_difference", title="Test minus base (%)")
+        )
     elif {"metric", "bottom_minus_top"}.issubset(comparison.columns):
-        figures.append(px.bar(comparison, x="metric", y="bottom_minus_top", title="Bottom minus top"))
+        figures.append(
+            px.bar(comparison, x="metric", y="bottom_minus_top", title="Bottom minus top")
+        )
     plot_html = "".join(
-        pio.to_html(figure, full_html=False, include_plotlyjs=index == 0) for index, figure in enumerate(figures)
+        pio.to_html(figure, full_html=False, include_plotlyjs=index == 0)
+        for index, figure in enumerate(figures)
     )
     plot_section = f"<h2>Plots</h2>{plot_html}" if plot_html else ""
     gate = manifest.get("gate")
@@ -219,7 +233,9 @@ code { background: #f2f4f7; padding: 0.1rem 0.25rem; }
     if isinstance(gate, dict):
         failures = gate.get("failures", [])
         failure_items = "".join(f"<li>{html.escape(str(failure))}</li>" for failure in failures)
-        failure_list = f"<ul>{failure_items}</ul>" if failure_items else "<p>No policy failures.</p>"
+        failure_list = (
+            f"<ul>{failure_items}</ul>" if failure_items else "<p>No policy failures.</p>"
+        )
         gate_section = (
             "<h2>Regression gate</h2>"
             f"<p><strong>Status:</strong> {html.escape(str(gate.get('status', 'unknown')).upper())}; "
@@ -265,7 +281,9 @@ def create_comparison_archive(
     formats = ArchiveOptions(archive_format, data_format)
     artifact_limits = artifact_limits or ArtifactLimits()
     gate_values = (gate_policy_text, gate_results_xml, gate_summary)
-    if any(value is not None for value in gate_values) and not all(value is not None for value in gate_values):
+    if any(value is not None for value in gate_values) and not all(
+        value is not None for value in gate_values
+    ):
         raise ValueError("Gate archives require policy text, JUnit results, and a summary")
     timestamp = (created_at or datetime.now(UTC)).astimezone(UTC)
     snapshot_id = uuid4().hex[:12]
@@ -334,10 +352,18 @@ def create_comparison_archive(
                 destination_file.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(artifact_file, destination_file)
             manifest["artifacts"].append(
-                {"run_uid": str(run_uid), "source": str(source), "path": relative_destination.as_posix()}
+                {
+                    "run_uid": str(run_uid),
+                    "source": str(source),
+                    "path": relative_destination.as_posix(),
+                }
             )
-        manifest["files"].update(_write_archive_table(recorded_runs, temporary, "runs", formats.data_format))
-        manifest["files"].update(_write_archive_table(comparison, temporary, "comparison", formats.data_format))
+        manifest["files"].update(
+            _write_archive_table(recorded_runs, temporary, "runs", formats.data_format)
+        )
+        manifest["files"].update(
+            _write_archive_table(comparison, temporary, "comparison", formats.data_format)
+        )
         if gate_policy_text is not None and gate_results_xml is not None:
             (temporary / "gate-policy.toml").write_text(gate_policy_text, encoding="utf-8")
             (temporary / "gate-results.xml").write_text(gate_results_xml, encoding="utf-8")
@@ -354,7 +380,9 @@ def create_comparison_archive(
             for path in temporary.rglob("*")
             if path.is_file() and path.name != "checksums.sha256"
         )
-        checksum_text = "".join(f"{_sha256(temporary / name)}  {name}\n" for name in checksummed_files)
+        checksum_text = "".join(
+            f"{_sha256(temporary / name)}  {name}\n" for name in checksummed_files
+        )
         (temporary / "checksums.sha256").write_text(checksum_text, encoding="utf-8")
         temporary.rename(destination)
     except Exception:
@@ -400,7 +428,11 @@ def list_comparison_archives_from_roots(archive_roots: list[str | Path]) -> list
 
 def find_comparison_archive(archive_root: str | Path, snapshot_id: str) -> ComparisonArchive:
     """Find one archive by a unique full or leading snapshot ID."""
-    matches = [item for item in list_comparison_archives(archive_root) if item.snapshot_id.startswith(snapshot_id)]
+    matches = [
+        item
+        for item in list_comparison_archives(archive_root)
+        if item.snapshot_id.startswith(snapshot_id)
+    ]
     if not matches:
         raise ValueError(f"No comparison archive matches snapshot ID {snapshot_id!r}.")
     if len(matches) > 1:
@@ -408,10 +440,14 @@ def find_comparison_archive(archive_root: str | Path, snapshot_id: str) -> Compa
     return matches[0]
 
 
-def find_comparison_archive_in_roots(archive_roots: list[str | Path], snapshot_id: str) -> ComparisonArchive:
+def find_comparison_archive_in_roots(
+    archive_roots: list[str | Path], snapshot_id: str
+) -> ComparisonArchive:
     """Find one snapshot across ordered archive roots."""
     matches = [
-        item for item in list_comparison_archives_from_roots(archive_roots) if item.snapshot_id.startswith(snapshot_id)
+        item
+        for item in list_comparison_archives_from_roots(archive_roots)
+        if item.snapshot_id.startswith(snapshot_id)
     ]
     if not matches:
         raise ValueError(f"No comparison archive matches snapshot ID {snapshot_id!r}.")
@@ -443,7 +479,9 @@ def verify_comparison_archive(archive: ComparisonArchive) -> list[str]:
     return failures
 
 
-def comparison_archive_bytes(archive: ComparisonArchive, archive_format: str | None = None) -> bytes:
+def comparison_archive_bytes(
+    archive: ComparisonArchive, archive_format: str | None = None
+) -> bytes:
     """Package a saved snapshot as tar.gz by default, with ZIP also available."""
     archive_format = archive_format or archive.manifest.get("archive_format", "tar.gz")
     ArchiveOptions(archive_format=archive_format)
@@ -452,11 +490,17 @@ def comparison_archive_bytes(archive: ComparisonArchive, archive_format: str | N
     if archive_format == "zip":
         with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as output:
             for path in paths:
-                output.write(path, arcname=str(Path(archive.path.name) / path.relative_to(archive.path)))
+                output.write(
+                    path, arcname=str(Path(archive.path.name) / path.relative_to(archive.path))
+                )
     else:
         with tarfile.open(fileobj=buffer, mode="w:gz") as output:
             for path in paths:
-                output.add(path, arcname=str(Path(archive.path.name) / path.relative_to(archive.path)), recursive=False)
+                output.add(
+                    path,
+                    arcname=str(Path(archive.path.name) / path.relative_to(archive.path)),
+                    recursive=False,
+                )
     return buffer.getvalue()
 
 

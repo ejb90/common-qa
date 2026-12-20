@@ -156,7 +156,9 @@ def test_null_does_not_fix_column_type_before_first_value(tmp_path: Path) -> Non
     ingest_run(second_artifact, None, settings)
 
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        column_types = {name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()}
+        column_types = {
+            name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()
+        }
         assert column_types["score"] == "DOUBLE"
         assert database.execute("SELECT uid, score FROM runs ORDER BY uid").fetchall() == [
             ("run-1", None),
@@ -182,7 +184,9 @@ def test_integer_metric_widens_before_float_insert(tmp_path: Path) -> None:
     ingest_run(float_artifact, None, settings)
 
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        column_types = {name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()}
+        column_types = {
+            name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()
+        }
         assert column_types["score"] == "DOUBLE"
         assert database.execute("SELECT uid, score FROM runs ORDER BY uid").fetchall() == [
             ("run-1", 1.0),
@@ -250,7 +254,9 @@ def test_configured_types_are_authoritative_and_nullable(tmp_path: Path) -> None
     ingest_run(second_artifact, None, settings)
 
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        column_types = {name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()}
+        column_types = {
+            name: type_name for name, type_name, *_ in database.execute("DESCRIBE runs").fetchall()
+        }
         assert column_types["date"] == "TIMESTAMP"
         assert column_types["score"] == "DOUBLE"
         assert column_types["passed"] == "BOOLEAN"
@@ -341,7 +347,9 @@ def test_duplicate_uid_is_rejected_even_when_force_targets_complete_run(tmp_path
         ingest_run(replacement, None, settings, force=True)
 
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        assert database.execute("SELECT uid, model, score FROM runs").fetchall() == [("run-1", "device-a", 1.0)]
+        assert database.execute("SELECT uid, model, score FROM runs").fetchall() == [
+            ("run-1", "device-a", 1.0)
+        ]
 
 
 def test_force_replaces_one_incomplete_run_with_complete_metadata(tmp_path: Path) -> None:
@@ -363,9 +371,9 @@ def test_force_replaces_one_incomplete_run_with_complete_metadata(tmp_path: Path
 
     assert result["replaced"] is True
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        assert database.execute("SELECT uid, model, version, CAST(date AS VARCHAR), score FROM runs").fetchall() == [
-            ("run-1", "device-a", "v1", "2026-01-01 00:00:00", 2.0)
-        ]
+        assert database.execute(
+            "SELECT uid, model, version, CAST(date AS VARCHAR), score FROM runs"
+        ).fetchall() == [("run-1", "device-a", "v1", "2026-01-01 00:00:00", 2.0)]
 
 
 def test_clobber_replaces_complete_run_but_still_validates_replacement(tmp_path: Path) -> None:
@@ -393,9 +401,9 @@ def test_clobber_replaces_complete_run_but_still_validates_replacement(tmp_path:
 
     assert result["replaced_rows"] == 2
     with duckdb.connect(settings["database"]["path"], read_only=True) as database:
-        assert database.execute("SELECT uid, model, version, CAST(date AS VARCHAR), score FROM runs").fetchall() == [
-            ("run-1", "device-b", "v2", "2026-01-02 00:00:00", 2.0)
-        ]
+        assert database.execute(
+            "SELECT uid, model, version, CAST(date AS VARCHAR), score FROM runs"
+        ).fetchall() == [("run-1", "device-b", "v2", "2026-01-02 00:00:00", 2.0)]
 
 
 def test_force_and_clobber_are_mutually_exclusive(tmp_path: Path) -> None:
@@ -418,7 +426,9 @@ def test_ingest_discovers_json_and_associates_tar_archive(tmp_path: Path) -> Non
         tmp_path,
         "run-archive.tar.gz",
         {
-            "results/run.json": json.dumps({"uid": "archive-1", "model": "device-a", "score": 2.5}).encode(),
+            "results/run.json": json.dumps(
+                {"uid": "archive-1", "model": "device-a", "score": 2.5}
+            ).encode(),
             "results/history.parquet": b"parquet-placeholder",
         },
     )
@@ -453,7 +463,10 @@ def test_archive_metadata_override_resolves_member_path(tmp_path: Path) -> None:
 
     result = ingest_run(archive_path, "nested/selected.json", settings)
     with duckdb.connect(result["database"], read_only=True) as database:
-        assert database.execute("SELECT uid, artifact FROM runs").fetchone() == ("selected", str(archive_path))
+        assert database.execute("SELECT uid, artifact FROM runs").fetchone() == (
+            "selected",
+            str(archive_path),
+        )
 
 
 def test_archive_prefers_metadata_json_over_other_json(tmp_path: Path) -> None:
@@ -521,7 +534,9 @@ def test_toml_settings_select_and_rename_json_keys(tmp_path: Path) -> None:
             "device-c",
             4.0,
         )
-        assert database.execute("SELECT run_count, model_count, mean_score FROM run_summary").fetchone() == (
+        assert database.execute(
+            "SELECT run_count, model_count, mean_score FROM run_summary"
+        ).fetchone() == (
             1,
             1,
             4.0,
@@ -549,7 +564,9 @@ def test_exclude_rules_and_invalid_summary_columns(tmp_path: Path) -> None:
 
     with duckdb.connect(result["database"], read_only=True) as database:
         run_columns = {column[0] for column in database.execute("DESCRIBE runs").fetchall()}
-        summary_columns = {column[0] for column in database.execute("DESCRIBE run_summary").fetchall()}
+        summary_columns = {
+            column[0] for column in database.execute("DESCRIBE run_summary").fetchall()
+        }
         assert "secret" not in run_columns
         assert summary_columns == {"refreshed_at", "run_count", "model_count", "mean_score"}
 
@@ -571,7 +588,9 @@ def test_ingest_rejects_invalid_paths_and_metadata(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="must contain an object"):
         ingest_run(artifact_dir, metadata_path, settings)
 
-    archive_path = write_archive(tmp_path, "no-json.tar.gz", {"data.parquet": b"parquet-placeholder"})
+    archive_path = write_archive(
+        tmp_path, "no-json.tar.gz", {"data.parquet": b"parquet-placeholder"}
+    )
     with pytest.raises(ValueError, match="does not contain a metadata JSON"):
         ingest_run(archive_path, None, settings)
 
@@ -768,8 +787,13 @@ def test_external_archive_metadata_and_dict_api(tmp_path: Path) -> None:
     ingest_run(archive, external, settings)
     ingest_run(archive, {"uid": "dict", "date": "2026-01-02"}, settings)
     with duckdb.connect(settings["database"]["path"], read_only=True) as db:
-        assert db.execute("SELECT uid FROM runs ORDER BY uid").fetchall() == [("dict",), ("external",)]
-        assert {row[0]: row[1] for row in db.execute("DESCRIBE runs").fetchall()}["date"] == "TIMESTAMP"
+        assert db.execute("SELECT uid FROM runs ORDER BY uid").fetchall() == [
+            ("dict",),
+            ("external",),
+        ]
+        assert {row[0]: row[1] for row in db.execute("DESCRIBE runs").fetchall()}[
+            "date"
+        ] == "TIMESTAMP"
 
 
 def test_legacy_text_dates_migrate_transactionally(tmp_path: Path) -> None:
@@ -781,7 +805,9 @@ def test_legacy_text_dates_migrate_transactionally(tmp_path: Path) -> None:
     artifact = write_artifact(tmp_path, "new", {"uid": "new", "date": "2026-01-01"})
     ingest_run(artifact, None, settings)
     with duckdb.connect(settings["database"]["path"], read_only=True) as db:
-        assert {row[0]: row[1] for row in db.execute("DESCRIBE runs").fetchall()}["date"] == "TIMESTAMP"
+        assert {row[0]: row[1] for row in db.execute("DESCRIBE runs").fetchall()}[
+            "date"
+        ] == "TIMESTAMP"
         assert db.execute("SELECT COUNT(*) FROM runs").fetchone() == (2,)
 
 
@@ -803,7 +829,10 @@ def test_batch_ingestion_evolves_schema_and_refreshes_summary_once(
 
     monkeypatch.setattr(core, "refresh_summary", record_refresh)
     results = ingest_runs(
-        [(artifact, {"uid": "a", "score": 1}), (artifact, {"uid": "b", "score": 2.5, "extra": "x"})],
+        [
+            (artifact, {"uid": "a", "score": 1}),
+            (artifact, {"uid": "b", "score": 2.5, "extra": "x"}),
+        ],
         settings,
     )
     assert len(results) == 2
@@ -825,7 +854,9 @@ def test_batch_failure_rolls_back_rows_schema_and_summary(tmp_path: Path) -> Non
     artifact.mkdir()
     ingest_run(artifact, {"uid": "existing", "score": 1}, settings)
     with pytest.raises(ValueError, match="already exists"):
-        ingest_runs([(artifact, {"uid": "new", "extra": 3}), (artifact, {"uid": "existing"})], settings)
+        ingest_runs(
+            [(artifact, {"uid": "new", "extra": 3}), (artifact, {"uid": "existing"})], settings
+        )
     with duckdb.connect(settings["database"]["path"], read_only=True) as db:
         assert db.execute("SELECT uid FROM runs").fetchall() == [("existing",)]
         assert "extra" not in {row[0] for row in db.execute("DESCRIBE runs").fetchall()}

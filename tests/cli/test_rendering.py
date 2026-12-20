@@ -41,7 +41,9 @@ def test_write_plot_writes_png_raw_data_and_table(monkeypatch: MonkeyPatch, tmp_
     raw_data = pd.DataFrame({"model": ["h2"], "density": [1.0]})
     table_data = pd.DataFrame({"model": ["h2"], "mean_density": [1.0]})
 
-    paths = write_plot(Figure(), raw_data, table_data, tmp_path, "model_h2_density", ["png", "csv", "parquet"])
+    paths = write_plot(
+        Figure(), raw_data, table_data, tmp_path, "model_h2_density", ["png", "csv", "parquet"]
+    )
 
     assert {path.name for path in paths} == {
         "model_h2_density.png",
@@ -63,7 +65,9 @@ def test_write_plot_reports_failed_png_backend(monkeypatch: MonkeyPatch, tmp_pat
     dataframe = pd.DataFrame({"model": ["h2"], "density": [1.0]})
 
     with pytest.raises(ValueError, match="Chrome or Chromium"):
-        write_plot(Figure(), dataframe, dataframe, tmp_path, "model_h2_density", ["png", "csv", "parquet"])
+        write_plot(
+            Figure(), dataframe, dataframe, tmp_path, "model_h2_density", ["png", "csv", "parquet"]
+        )
 
     assert (tmp_path / "model_h2_density.csv").exists()
     assert (tmp_path / "model_h2_density_table.parquet").exists()

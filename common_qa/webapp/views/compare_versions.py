@@ -60,7 +60,11 @@ def show_version_comparison(
     if comparison.empty:
         st.info("No models are present in both selected versions.")
         show_comparison_heatmap(
-            base_runs, test_runs, settings, "versions_heatmap", complete_selection=complete_selection
+            base_runs,
+            test_runs,
+            settings,
+            "versions_heatmap",
+            complete_selection=complete_selection,
         )
         return
 
@@ -118,7 +122,9 @@ def show_version_comparison(
                 metrics,
             )
         ),
-        file_name=(f"mean_differences_{export_name(base_version)}_to_{export_name(new_version)}.csv"),
+        file_name=(
+            f"mean_differences_{export_name(base_version)}_to_{export_name(new_version)}.csv"
+        ),
         mime="text/csv",
         key="compare_versions_mean_differences_download",
         use_container_width=True,
@@ -130,9 +136,13 @@ def show_version_comparison(
         test_label=new_version,
         base_runs=base_runs,
         test_runs=test_runs,
-        comparison=build_collection_metric_deltas(base_runs, base_version, test_runs, new_version, metrics),
+        comparison=build_collection_metric_deltas(
+            base_runs, base_version, test_runs, new_version, metrics
+        ),
         metrics=metrics,
         key="compare_versions_archive",
     )
 
-    show_comparison_heatmap(base_runs, test_runs, settings, "versions_heatmap", complete_selection=complete_selection)
+    show_comparison_heatmap(
+        base_runs, test_runs, settings, "versions_heatmap", complete_selection=complete_selection
+    )

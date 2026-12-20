@@ -11,7 +11,9 @@ import streamlit as st
 from common_qa.core.outliers import rank_outlier_runs, score_outlier_runs
 
 
-def show_outlier_runs(runs: pd.DataFrame, metrics: list[str], *, complete_selection: bool = True) -> None:
+def show_outlier_runs(
+    runs: pd.DataFrame, metrics: list[str], *, complete_selection: bool = True
+) -> None:
     """Screen a complete selected cohort and link unusual runs to their artifacts."""
     st.subheader("Outlier Runs")
     st.caption(
@@ -20,24 +22,36 @@ def show_outlier_runs(runs: pd.DataFrame, metrics: list[str], *, complete_select
         "are screened. These are investigation candidates, not automatic regression failures."
     )
     if not complete_selection:
-        st.warning("This cohort exceeds the analytical row limit. Narrow the shared date filters before scoring peers.")
+        st.warning(
+            "This cohort exceeds the analytical row limit. Narrow the shared date filters before scoring peers."
+        )
         return
     if runs.empty:
         st.info("No runs match this model, version and shared date filters.")
         return
     if "modified" in runs:
-        include_modified = st.checkbox("Include modified runs", value=False, key="outliers_modified")
+        include_modified = st.checkbox(
+            "Include modified runs", value=False, key="outliers_modified"
+        )
         if not include_modified:
             runs = runs[~runs["modified"].fillna(False).astype(bool)]
     selected = st.multiselect(
-        "Parameters to screen", metrics, default=metrics[:20], max_selections=20, key="outlier_metrics"
+        "Parameters to screen",
+        metrics,
+        default=metrics[:20],
+        max_selections=20,
+        key="outlier_metrics",
     )
-    threshold = st.number_input("Absolute modified z-score threshold", min_value=0.1, value=3.5, step=0.5)
+    threshold = st.number_input(
+        "Absolute modified z-score threshold", min_value=0.1, value=3.5, step=0.5
+    )
     minimum = st.number_input("Minimum valid runs per parameter", min_value=3, value=5, step=1)
     if runs.empty or not selected:
         st.info("Select parameters and a cohort with runs to screen.")
         return
-    scores = score_outlier_runs(runs, selected, threshold=float(threshold), minimum_samples=int(minimum))
+    scores = score_outlier_runs(
+        runs, selected, threshold=float(threshold), minimum_samples=int(minimum)
+    )
     ranked = rank_outlier_runs(scores)
     if ranked.empty:
         st.info("No model/version peers are available to score.")
@@ -54,7 +68,9 @@ def show_outlier_runs(runs: pd.DataFrame, metrics: list[str], *, complete_select
         ["model", "version", "metric", "peer_median", "peer_mad", "valid_peers"]
     ]
     if (summaries.valid_peers < minimum).any():
-        st.warning("Some parameters have too few finite peer values; their observations are marked insufficient.")
+        st.warning(
+            "Some parameters have too few finite peer values; their observations are marked insufficient."
+        )
     if (summaries.peer_mad == 0).any():
         st.info(
             "Some parameters have zero MAD. Values differing from the median are marked Review without a z-score; "
@@ -74,13 +90,19 @@ def show_outlier_runs(runs: pd.DataFrame, metrics: list[str], *, complete_select
         "Up to 20 parameters can be screened together."
     )
     only_suspects = st.checkbox("Show runs flagged in any parameter", value=True)
-    shown = ranked[(ranked.outlier_metrics > 0) | (ranked.review_metrics > 0)] if only_suspects else ranked
+    shown = (
+        ranked[(ranked.outlier_metrics > 0) | (ranked.review_metrics > 0)]
+        if only_suspects
+        else ranked
+    )
     st.subheader("Ranked runs")
     if len(shown) > 500:
         st.caption("Showing the first 500 ranked runs; CSV downloads include the complete ranking.")
         shown = shown.head(500)
     if shown.empty:
-        st.info("No outlier or zero-spread review candidates were found. This does not prove all runs are correct.")
+        st.info(
+            "No outlier or zero-spread review candidates were found. This does not prove all runs are correct."
+        )
     else:
         st.dataframe(shown.drop(columns="run_index"), hide_index=True, width="stretch")
         chosen = st.selectbox(
@@ -234,9 +256,13 @@ def show_outlier_link(
     if model is not None:
         from common_qa.webapp.heatmaps import version_order
 
-        version = st.selectbox("Outlier version", version_order(runs["version"]), key=f"{key}_version")
+        version = st.selectbox(
+            "Outlier version", version_order(runs["version"]), key=f"{key}_version"
+        )
     else:
-        model = st.selectbox("Outlier model", sorted(runs["model"].dropna().astype(str).unique()), key=f"{key}_model")
+        model = st.selectbox(
+            "Outlier model", sorted(runs["model"].dropna().astype(str).unique()), key=f"{key}_model"
+        )
     st.link_button(
         "Inspect outliers / box plots",
         "?"

@@ -120,10 +120,14 @@ def parse_gate_policy(data: dict[str, Any]) -> GatePolicy:
             raise ValueError("Metric names must be non-empty strings")
         if not isinstance(raw_rule, dict):
             raise ValueError(f"`metrics.{name}` must be a table")
-        _strict_keys(raw_rule, {"direction", "absolute_tolerance", "percentage_tolerance"}, f"metrics.{name}")
+        _strict_keys(
+            raw_rule, {"direction", "absolute_tolerance", "percentage_tolerance"}, f"metrics.{name}"
+        )
         direction = raw_rule.get("direction")
         if direction not in {"increase", "decrease", "either"}:
-            raise ValueError(f"`metrics.{name}.direction` must be `increase`, `decrease`, or `either`")
+            raise ValueError(
+                f"`metrics.{name}.direction` must be `increase`, `decrease`, or `either`"
+            )
         absolute = raw_rule.get("absolute_tolerance")
         percentage = raw_rule.get("percentage_tolerance")
         if absolute is None and percentage is None:
@@ -193,15 +197,27 @@ def evaluate_gate(
     if policy.unmatched_models == "fail":
         for model in sorted(base_models - test_models):
             results.append(
-                GateResult(model, "model_coverage", "failed", "Model is present only in the base collection")
+                GateResult(
+                    model,
+                    "model_coverage",
+                    "failed",
+                    "Model is present only in the base collection",
+                )
             )
         for model in sorted(test_models - base_models):
             results.append(
-                GateResult(model, "model_coverage", "failed", "Model is present only in the test collection")
+                GateResult(
+                    model,
+                    "model_coverage",
+                    "failed",
+                    "Model is present only in the test collection",
+                )
             )
 
     rules = dict(policy.metrics)
-    selected = comparison[comparison["metric"].isin(policy.metric_names)].sort_values(["model", "metric"])
+    selected = comparison[comparison["metric"].isin(policy.metric_names)].sort_values(
+        ["model", "metric"]
+    )
     expected_pairs = {(model, metric) for model in shared_models for metric in policy.metric_names}
     actual_pairs = {(str(row.model), str(row.metric)) for row in selected.itertuples()}
     missing_pairs = sorted(expected_pairs - actual_pairs)
@@ -250,7 +266,9 @@ def evaluate_gate(
     return GateEvaluation(tuple(results))
 
 
-def gate_evaluation_junit(evaluation: GateEvaluation, *, suite_name: str = "common-qa regression gate") -> str:
+def gate_evaluation_junit(
+    evaluation: GateEvaluation, *, suite_name: str = "common-qa regression gate"
+) -> str:
     """Serialize a gate evaluation as standard xUnit2 JUnit XML."""
     suite = TestSuite(suite_name)
     suite.add_property("status", evaluation.status)

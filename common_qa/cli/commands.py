@@ -27,7 +27,9 @@ def selected_metrics(requested_metric: str | None, available_metrics: list[str])
     if requested_metric is None:
         return available_metrics
     if requested_metric not in available_metrics:
-        raise ValueError(f"Unknown metric `{requested_metric}`. Available metrics: {', '.join(available_metrics)}")
+        raise ValueError(
+            f"Unknown metric `{requested_metric}`. Available metrics: {', '.join(available_metrics)}"
+        )
     return [requested_metric]
 
 
@@ -80,7 +82,9 @@ def show_versions(
     for version in sorted(versions, key=Version, reverse=True):
         version_runs = selected[selected["version"] == version]
         print_dataframe(
-            console, aggregate_runs(version_runs, ["model"], [metric]), f"{version} ({len(version_runs)} runs)"
+            console,
+            aggregate_runs(version_runs, ["model"], [metric]),
+            f"{version} ({len(version_runs)} runs)",
         )
     version_table = aggregate_runs(selected, ["version", "model"], [metric])
     write_plot(
@@ -98,7 +102,9 @@ def show_versions(
     cdf_data = model_mean_cdf_data(selected[selected["version"] == selected_cdf_version], metric)
     print_dataframe(console, cdf_data, f"{selected_cdf_version} {metric} empirical CDF")
     write_plot(
-        cdf_figure(cdf_data, metric, plot_height, f"{selected_cdf_version}: {metric} empirical CDF"),
+        cdf_figure(
+            cdf_data, metric, plot_height, f"{selected_cdf_version}: {metric} empirical CDF"
+        ),
         cdf_data,
         cdf_data,
         output_dir,
@@ -149,10 +155,18 @@ def show_breakdown(
     if slice_by not in {"model", "version"}:
         raise ValueError("Pie charts can be sliced by `model` or `version`.")
     if metric is None:
-        data = runs.groupby(slice_by, as_index=False).agg(value=("uid", "count")).sort_values("value", ascending=False)
+        data = (
+            runs.groupby(slice_by, as_index=False)
+            .agg(value=("uid", "count"))
+            .sort_values("value", ascending=False)
+        )
         label = "run_count"
     else:
-        data = runs.groupby(slice_by, as_index=False).agg(value=(metric, "sum")).sort_values("value", ascending=False)
+        data = (
+            runs.groupby(slice_by, as_index=False)
+            .agg(value=(metric, "sum"))
+            .sort_values("value", ascending=False)
+        )
         label = f"sum_{metric}"
     table_data = data.rename(columns={"value": label})
     print_dataframe(console, table_data, f"{label} by {slice_by}")

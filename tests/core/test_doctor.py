@@ -96,7 +96,9 @@ def test_inspection_reports_contract_and_data_failures(tmp_path: Path) -> None:
 def test_inspection_reports_missing_database_and_runs_table(tmp_path: Path) -> None:
     """Missing files and missing configured tables produce structured findings."""
     ingestion_settings = load_settings()
-    missing = inspect_database(tmp_path / "missing.duckdb", dashboard_settings(), ingestion_settings)
+    missing = inspect_database(
+        tmp_path / "missing.duckdb", dashboard_settings(), ingestion_settings
+    )
     assert [finding.code for finding in missing.findings] == ["missing_database"]
 
     database = tmp_path / "empty.duckdb"

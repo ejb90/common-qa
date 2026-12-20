@@ -74,7 +74,9 @@ def open_view(settings_path: Path, params: dict[str, str]) -> AppTest:
     return app.run(timeout=15)
 
 
-@pytest.mark.parametrize("view", ["models", "versions", "compare_versions", "compare_collection", "compare_run"])
+@pytest.mark.parametrize(
+    "view", ["models", "versions", "compare_versions", "compare_collection", "compare_run"]
+)
 def test_link_restores_comparison_in_fresh_session(settings_path: Path, view: str) -> None:
     """Every supported view updates its address and hydrates its actual controls."""
     app = open_view(settings_path, {"view": view})
@@ -155,8 +157,12 @@ def test_collection_dates_and_back_navigation_restore(settings_path: Path) -> No
     """Date windows survive sharing and an earlier link can replace an active view."""
     app = open_view(settings_path, {"view": "compare_collection"})
     app.selectbox(key="compare_collection_parameter").select("date").run(timeout=15)
-    app.date_input(key="compare_collection_base_date_window").set_value((date(2026, 12, 1), date(2026, 12, 2)))
-    app.date_input(key="compare_collection_test_date_window").set_value((date(2026, 12, 2), date(2026, 12, 3)))
+    app.date_input(key="compare_collection_base_date_window").set_value(
+        (date(2026, 12, 1), date(2026, 12, 2))
+    )
+    app.date_input(key="compare_collection_test_date_window").set_value(
+        (date(2026, 12, 2), date(2026, 12, 3))
+    )
     app.text_input(key="compare_collection_base_date_name").set_value("Early")
     app.text_input(key="compare_collection_test_date_name").set_value("Late")
     app.run(timeout=15)
@@ -167,7 +173,9 @@ def test_collection_dates_and_back_navigation_restore(settings_path: Path) -> No
         date(2026, 12, 1),
         date(2026, 12, 2),
     )
-    receiver.text_input(key="compare_collection_base_date_name").set_value("Changed").run(timeout=15)
+    receiver.text_input(key="compare_collection_base_date_name").set_value("Changed").run(
+        timeout=15
+    )
     assert receiver.query_params["selection"][0] != identifier
     receiver.query_params["selection"] = identifier
     receiver.run(timeout=15)

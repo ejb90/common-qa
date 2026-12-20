@@ -53,5 +53,9 @@ def load_trend_activity(
     del generation
     with _connect(revision.resolved_path) as connection:
         return trend_overview(
-            connection, dict(schema.sources), options, cutoff=window_start(now, options.days), now=now
+            connection,
+            dict(schema.sources),
+            options,
+            cutoff=window_start(now, options.days),
+            now=now,
         )

@@ -25,7 +25,13 @@ def test_regression_cells_respect_direction_zero_limits_and_missing_data() -> No
         }
     )
     base = pd.DataFrame(
-        {"model": ["a", "base_only"], "up": [10, 10], "down": [10, 10], "zero": [0, 0], "invalid": [float("nan"), 1]}
+        {
+            "model": ["a", "base_only"],
+            "up": [10, 10],
+            "down": [10, 10],
+            "zero": [0, 0],
+            "invalid": [float("nan"), 1],
+        }
     )
     test = pd.DataFrame({"model": ["a"], "up": [11], "down": [12], "zero": [1], "invalid": [1]})
     base["version"] = "v1"

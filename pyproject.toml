@@ -44,7 +44,7 @@ docs = [
     "mkdocs>=1.6,<2",
     "mkdocs-material>=9.5,<9.7",
     "mkdocstrings[python]>=0.29",
-    "ruff>=0.14",
+    "ruff>=0.14,<1",
 ]
 png = [
     "kaleido>=1.0.0",
@@ -76,62 +76,13 @@ Changelog = "https://github.com/ejb90/common-qa/releases"
 dev = [
     "pytest>=8.0",
     "pytest-cov>=7.0",
-    "ruff>=0.14",
+    "ruff>=0.14,<1",
     "twine>=6.0",
     "ty>=1.1,<2",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["common_qa"]
-
-[tool.ruff]
-# Target modern Python
-target-version = "py311"
-line-length = 120
-fix = true
-show-fixes = true
-
-# Exclude common non-source directories
-exclude = [
-    ".git",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "build",
-    "dist",
-    ".mypy_cache",
-    ".pytest_cache",
-]
-
-[tool.ruff.lint]
-# Enable a strict, opinionated rule set
-select = [
-    "F",     # Pyflakes (unused imports, undefined names)
-    "E",     # Pycodestyle errors
-    "W",     # Pycodestyle warnings
-    "I",     # Import sorting (isort)
-    "N",     # PEP8 naming
-    "B",     # Bugbear
-    "C4",    # Comprehension optimisations
-    "UP",    # PyUpgrade
-    "SIM",   # Code simplifications
-    "ARG",   # Unused function arguments
-    "DTZ",   # Datetime timezone issues
-    "RUF",   # Ruff-specific rules
-    "ANN",   # Type annotations
-    "D",     # Docstrings
-]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.format]
-# Fully Black-compatible formatting
-quote-style = "double"
-indent-style = "space"
-line-ending = "lf"
-skip-magic-trailing-comma = false
-docstring-code-format = true
 
 [tool.pytest.ini_options]
 minversion = "7.0"
@@ -155,3 +106,28 @@ addopts = [
     "--cov-report=term-missing",
     "--cov-fail-under=80",
 ]
+
+[tool.ruff]
+# Infer the Python target from each project's requires-python.
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "C4", "UP", "SIM", "RUF"]
+
+[tool.ruff.format]
+# Example pages embed source files and MkDocs include directives.
+exclude = ["docs/examples/*.md"]
+
+[tool.ty.analysis]
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+division-by-zero = "error"
+dynamic-function-decorator-return = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+unsound-assignment = "error"
+unsupported-dynamic-base = "error"

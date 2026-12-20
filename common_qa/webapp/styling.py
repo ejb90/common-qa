@@ -153,7 +153,8 @@ def styled_comparison_table(
     sequential_columns = [
         column
         for column in dataframe.columns
-        if str(column).startswith("percent_uncertainty") or str(column) in {"base_std", "test_std", "std"}
+        if str(column).startswith("percent_uncertainty")
+        or str(column) in {"base_std", "test_std", "std"}
     ]
     for column in sequential_columns:
         values = pd.to_numeric(dataframe[column], errors="coerce").dropna()

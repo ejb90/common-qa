@@ -39,7 +39,13 @@ from common_qa.core.comparisons import (
     build_run_scalar_comparison,
 )
 from common_qa.core.doctor import DoctorReport, inspect_database
-from common_qa.core.gates import GateEvaluation, GatePolicy, evaluate_gate, gate_evaluation_junit, load_gate_policy
+from common_qa.core.gates import (
+    GateEvaluation,
+    GatePolicy,
+    evaluate_gate,
+    gate_evaluation_junit,
+    load_gate_policy,
+)
 from common_qa.core.queries import load_runs, metric_columns, select_collection
 from common_qa.core.settings import load_settings
 from common_qa.ingest.core import ingest_run
@@ -48,7 +54,9 @@ from common_qa.webapp.launch import launch_webapp
 
 DEFAULT_FORMATS = ("html", "csv", "parquet")
 OUTPUT_FORMAT = click.Choice(["html", "png", "csv", "parquet"], case_sensitive=False)
-MATCH_MODE = click.Choice(["exact", "starts-with", "contains", "regex", "non-empty"], case_sensitive=False)
+MATCH_MODE = click.Choice(
+    ["exact", "starts-with", "contains", "regex", "non-empty"], case_sensitive=False
+)
 
 click.rich_click.TEXT_MARKUP = None
 click.rich_click.SHOW_ARGUMENTS = True
@@ -77,9 +85,15 @@ def handle_errors(
 def analysis_options(function: CommandCallback) -> CommandCallback:
     """Add options shared by commands that analyze the runs database."""
     decorators = (
-        click.option("--database", type=click.Path(path_type=Path), help="Override the configured DuckDB path."),
         click.option(
-            "--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path), help="Analysis settings TOML."
+            "--database",
+            type=click.Path(path_type=Path),
+            help="Override the configured DuckDB path.",
+        ),
+        click.option(
+            "--settings",
+            type=click.Path(exists=True, dir_okay=False, path_type=Path),
+            help="Analysis settings TOML.",
         ),
         click.option(
             "--output-dir",
@@ -97,7 +111,9 @@ def analysis_options(function: CommandCallback) -> CommandCallback:
             show_default=True,
             help="Output format; repeat to select several. PNG requires common-qa[png].",
         ),
-        click.option("--metric", help="Numeric metric to analyze; omit to use every numeric metric."),
+        click.option(
+            "--metric", help="Numeric metric to analyze; omit to use every numeric metric."
+        ),
     )
     callback: Callable[..., Any] = function
     for decorator in reversed(decorators):
@@ -118,16 +134,24 @@ def comparison_options(function: CommandCallback) -> CommandCallback:
             type=click.Choice(DATA_FORMATS),
             help="Snapshot table format (default: parquet or [archive] setting).",
         ),
-        click.option("--database", type=click.Path(path_type=Path), help="Override the configured DuckDB path."),
         click.option(
-            "--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path), help="Analysis settings TOML."
+            "--database",
+            type=click.Path(path_type=Path),
+            help="Override the configured DuckDB path.",
+        ),
+        click.option(
+            "--settings",
+            type=click.Path(exists=True, dir_okay=False, path_type=Path),
+            help="Analysis settings TOML.",
         ),
         click.option(
             "--archive-dir",
             type=click.Path(file_okay=False, path_type=Path),
             help="Override the comparison archive directory from settings.",
         ),
-        click.option("--metric", help="Numeric metric to compare; omit to use every numeric metric."),
+        click.option(
+            "--metric", help="Numeric metric to compare; omit to use every numeric metric."
+        ),
     )
     callback: Callable[..., Any] = function
     for decorator in reversed(decorators):
@@ -171,9 +195,15 @@ def gate_options(function: CommandCallback) -> CommandCallback:
             help="Write JUnit XML atomically instead of printing it to stdout.",
         ),
         click.option("--force", is_flag=True, help="Replace an existing JUnit output file."),
-        click.option("--database", type=click.Path(path_type=Path), help="Override the configured DuckDB path."),
         click.option(
-            "--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path), help="Analysis settings TOML."
+            "--database",
+            type=click.Path(path_type=Path),
+            help="Override the configured DuckDB path.",
+        ),
+        click.option(
+            "--settings",
+            type=click.Path(exists=True, dir_okay=False, path_type=Path),
+            help="Analysis settings TOML.",
         ),
         click.option(
             "--archive-dir",
@@ -189,7 +219,9 @@ def gate_options(function: CommandCallback) -> CommandCallback:
 
 def print_saved_archive(archive: ComparisonArchive) -> None:
     """Print the identity and location of a newly saved archive."""
-    Console().print(f"[bold green]Saved comparison {archive.snapshot_id}[/bold green]\n{archive.path}")
+    Console().print(
+        f"[bold green]Saved comparison {archive.snapshot_id}[/bold green]\n{archive.path}"
+    )
 
 
 def comparison_archive_formats(
@@ -212,7 +244,9 @@ def comparison_archive_root(archive_dir: Path | None, settings: dict[str, Any]) 
 
 def load_command_settings(settings_path: Path | None) -> dict[str, Any]:
     """Load packaged analysis settings with an optional TOML override."""
-    settings_text = files("common_qa.webapp").joinpath("default_settings.toml").read_text(encoding="utf-8")
+    settings_text = (
+        files("common_qa.webapp").joinpath("default_settings.toml").read_text(encoding="utf-8")
+    )
     return load_settings(tomllib.loads(settings_text), settings_path)
 
 
@@ -225,11 +259,15 @@ def load_command_runs(
     database_settings = settings["database"]
     database_path = database or Path(database_settings["path"])
     columns = database_settings.get("columns", {})
-    runs = load_runs(database_path, columns.get("model", "model"), columns.get("version", "version"))
+    runs = load_runs(
+        database_path, columns.get("model", "model"), columns.get("version", "version")
+    )
     return runs, metric_columns(runs), int(settings["plots"]["height"]), settings
 
 
-def load_command_gate_policy(policy_path: Path, available_metrics: list[str]) -> tuple[GatePolicy, str]:
+def load_command_gate_policy(
+    policy_path: Path, available_metrics: list[str]
+) -> tuple[GatePolicy, str]:
     """Load a gate policy and verify that its metrics exist in the database."""
     policy, source = load_gate_policy(policy_path)
     missing = sorted(set(policy.metric_names) - set(available_metrics))
@@ -333,7 +371,9 @@ def version_comparison_data(
     test_runs = runs[runs["version"] == test_version]
     if base_runs.empty or test_runs.empty:
         raise ValueError("Both version selections must match at least one run")
-    comparison = build_collection_metric_deltas(base_runs, base_version, test_runs, test_version, metrics)
+    comparison = build_collection_metric_deltas(
+        base_runs, base_version, test_runs, test_version, metrics
+    )
     if comparison.empty:
         raise ValueError("No models are present in both selected versions")
     return base_runs, test_runs, comparison
@@ -432,7 +472,9 @@ def _print_doctor_report(report: DoctorReport) -> None:
 
 
 @cli.command()
-@click.option("--database", type=click.Path(path_type=Path), help="Override the configured DuckDB path.")
+@click.option(
+    "--database", type=click.Path(path_type=Path), help="Override the configured DuckDB path."
+)
 @click.option(
     "--settings",
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
@@ -479,7 +521,9 @@ def doctor(
     help="Metadata JSON file path, or archive member path (a local file takes precedence).",
 )
 @click.option("--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-@click.option("--database", type=click.Path(path_type=Path), help="Override the ingestion database path.")
+@click.option(
+    "--database", type=click.Path(path_type=Path), help="Override the ingestion database path."
+)
 @click.option(
     "--force",
     is_flag=True,
@@ -535,7 +579,9 @@ def ingest(
     console.print(Panel(details, title="[bold green]✓ Ingested run", border_style="green"))
     inferred_types = result["inferred_types"]
     if inferred_types:
-        suggestions = "\n".join(f'{column} = "{type_name}"' for column, type_name in inferred_types.items())
+        suggestions = "\n".join(
+            f'{column} = "{type_name}"' for column, type_name in inferred_types.items()
+        )
         console.print(
             Panel(
                 "New column types were inferred from their first non-null values. "
@@ -555,19 +601,27 @@ def ingest(
     help="Render trusted pickle artifacts. Use only for a local dashboard.",
 )
 @click.argument("streamlit_args", nargs=-1, type=click.UNPROCESSED)
-def serve(settings: Path | None, allow_unsafe_pickle: bool, streamlit_args: tuple[str, ...]) -> None:
+def serve(
+    settings: Path | None, allow_unsafe_pickle: bool, streamlit_args: tuple[str, ...]
+) -> None:
     """Launch the Streamlit dashboard."""
     arguments = list(streamlit_args)
     if allow_unsafe_pickle:
         address = next(
-            (argument.partition("=")[2] for argument in arguments if argument.startswith("--server.address=")),
+            (
+                argument.partition("=")[2]
+                for argument in arguments
+                if argument.startswith("--server.address=")
+            ),
             None,
         )
         if "--server.address" in arguments:
             address_index = arguments.index("--server.address")
             address = arguments[address_index + 1] if address_index + 1 < len(arguments) else ""
         if address not in {None, "127.0.0.1", "localhost", "::1"}:
-            raise click.ClickException("Unsafe pickle rendering is restricted to a loopback server address.")
+            raise click.ClickException(
+                "Unsafe pickle rendering is restricted to a loopback server address."
+            )
         if address is None:
             arguments.append("--server.address=127.0.0.1")
 
@@ -606,7 +660,9 @@ def report_models(
     metric: str | None,
 ) -> None:
     """Report metrics by version for one or more models."""
-    runs, metrics, plot_height, selected_formats = prepare_analysis(database, settings, metric, formats)
+    runs, metrics, plot_height, selected_formats = prepare_analysis(
+        database, settings, metric, formats
+    )
     console = Console()
     for selected_metric in metrics:
         commands.show_models(
@@ -638,7 +694,9 @@ def report_versions(
     metric: str | None,
 ) -> None:
     """Report metrics by model for one or more versions."""
-    runs, metrics, plot_height, selected_formats = prepare_analysis(database, settings, metric, formats)
+    runs, metrics, plot_height, selected_formats = prepare_analysis(
+        database, settings, metric, formats
+    )
     console = Console()
     for selected_metric in metrics:
         commands.show_versions(
@@ -677,7 +735,9 @@ def compare_versions(
     """Compare two versions across their shared models."""
     runs, available_metrics, _, analysis_settings = load_command_runs(database, settings)
     metrics = commands.selected_metrics(metric, available_metrics)
-    base_runs, test_runs, comparison = version_comparison_data(runs, base_version, test_version, metrics)
+    base_runs, test_runs, comparison = version_comparison_data(
+        runs, base_version, test_version, metrics
+    )
     commands.print_dataframe(Console(), comparison, f"{test_version} minus {base_version}")
     print_saved_archive(
         create_comparison_archive(
@@ -695,8 +755,12 @@ def compare_versions(
 
 
 @compare.command("models")
-@click.option("--base", "base_models", multiple=True, required=True, help="Base model; repeat for several.")
-@click.option("--test", "test_models", multiple=True, required=True, help="Test model; repeat for several.")
+@click.option(
+    "--base", "base_models", multiple=True, required=True, help="Base model; repeat for several."
+)
+@click.option(
+    "--test", "test_models", multiple=True, required=True, help="Test model; repeat for several."
+)
 @comparison_options
 @handle_errors
 def compare_models(
@@ -712,8 +776,12 @@ def compare_models(
     """Compare aggregate values for two model groups."""
     runs, available_metrics, _, analysis_settings = load_command_runs(database, settings)
     metrics = commands.selected_metrics(metric, available_metrics)
-    base_runs, test_runs, comparison = model_comparison_data(runs, base_models, test_models, metrics)
-    commands.print_dataframe(Console(), comparison, f"Models {', '.join(test_models)} minus {', '.join(base_models)}")
+    base_runs, test_runs, comparison = model_comparison_data(
+        runs, base_models, test_models, metrics
+    )
+    commands.print_dataframe(
+        Console(), comparison, f"Models {', '.join(test_models)} minus {', '.join(base_models)}"
+    )
     print_saved_archive(
         create_comparison_archive(
             comparison_archive_root(archive_dir, analysis_settings),
@@ -732,10 +800,16 @@ def compare_models(
 
 @compare.command("collections")
 @click.option("--field", required=True, help="Database column used to select each collection.")
-@click.option("--base", "base_values", multiple=True, required=True, help="Base value; repeat for several.")
-@click.option("--test", "test_values", multiple=True, required=True, help="Test value; repeat for several.")
+@click.option(
+    "--base", "base_values", multiple=True, required=True, help="Base value; repeat for several."
+)
+@click.option(
+    "--test", "test_values", multiple=True, required=True, help="Test value; repeat for several."
+)
 @click.option("--match", "match_mode", type=MATCH_MODE, default="exact", show_default=True)
-@click.option("--terse", is_flag=True, help="Print one compact delta table without saving a snapshot.")
+@click.option(
+    "--terse", is_flag=True, help="Print one compact delta table without saving a snapshot."
+)
 @comparison_options
 @handle_errors
 def compare_collections(
@@ -808,9 +882,13 @@ def compare_runs(
     top_matches = runs[runs["uid"].astype(str) == top_uid]
     bottom_matches = runs[runs["uid"].astype(str) == bottom_uid]
     if len(top_matches) != 1:
-        raise ValueError(f"Top UID {top_uid!r} must match exactly one run; found {len(top_matches)}.")
+        raise ValueError(
+            f"Top UID {top_uid!r} must match exactly one run; found {len(top_matches)}."
+        )
     if len(bottom_matches) != 1:
-        raise ValueError(f"Bottom UID {bottom_uid!r} must match exactly one run; found {len(bottom_matches)}.")
+        raise ValueError(
+            f"Bottom UID {bottom_uid!r} must match exactly one run; found {len(bottom_matches)}."
+        )
     if top_uid == bottom_uid:
         raise ValueError("Choose two different run UIDs.")
 
@@ -884,8 +962,12 @@ def check_versions(
 
 
 @check.command("models")
-@click.option("--base", "base_models", multiple=True, required=True, help="Base model; repeat for several.")
-@click.option("--test", "test_models", multiple=True, required=True, help="Test model; repeat for several.")
+@click.option(
+    "--base", "base_models", multiple=True, required=True, help="Base model; repeat for several."
+)
+@click.option(
+    "--test", "test_models", multiple=True, required=True, help="Test model; repeat for several."
+)
 @gate_options
 @handle_gate_errors
 def check_models(
@@ -901,7 +983,9 @@ def check_models(
     """Gate aggregate test-model metrics against base models."""
     runs, available_metrics, _, analysis_settings = load_command_runs(database, settings)
     gate_policy, policy_text = load_command_gate_policy(policy, available_metrics)
-    base_runs, test_runs, comparison = model_comparison_data(runs, base_models, test_models, gate_policy.metric_names)
+    base_runs, test_runs, comparison = model_comparison_data(
+        runs, base_models, test_models, gate_policy.metric_names
+    )
     comparison.insert(0, "model", "aggregate")
     complete_gate(
         policy=gate_policy,
@@ -914,7 +998,11 @@ def check_models(
         comparison=comparison,
         base_models={"aggregate"},
         test_models={"aggregate"},
-        parameters={"gate": True, "base_models": list(base_models), "test_models": list(test_models)},
+        parameters={
+            "gate": True,
+            "base_models": list(base_models),
+            "test_models": list(test_models),
+        },
         archive_root=comparison_archive_root(archive_dir, analysis_settings),
         output=output,
         force=force,
@@ -923,8 +1011,12 @@ def check_models(
 
 @check.command("collections")
 @click.option("--field", required=True, help="Database column used to select each collection.")
-@click.option("--base", "base_values", multiple=True, required=True, help="Base value; repeat for several.")
-@click.option("--test", "test_values", multiple=True, required=True, help="Test value; repeat for several.")
+@click.option(
+    "--base", "base_values", multiple=True, required=True, help="Base value; repeat for several."
+)
+@click.option(
+    "--test", "test_values", multiple=True, required=True, help="Test value; repeat for several."
+)
 @click.option("--match", "match_mode", type=MATCH_MODE, default="exact", show_default=True)
 @gate_options
 @handle_gate_errors
@@ -1003,7 +1095,10 @@ def archive_search_roots(archive_dirs: tuple[Path, ...], settings_path: Path | N
     if archive_dirs:
         return list(archive_dirs)
     settings = load_command_settings(settings_path)
-    return [Path(path) for path in settings.get("archive", {}).get("search_paths", ["common_qa_archive"])]
+    return [
+        Path(path)
+        for path in settings.get("archive", {}).get("search_paths", ["common_qa_archive"])
+    ]
 
 
 @archive_group.command("list")
@@ -1030,7 +1125,9 @@ def list_archives(archive_dir: tuple[Path, ...], settings: Path | None) -> None:
 @handle_errors
 def show_archive(snapshot_id: str, archive_dir: tuple[Path, ...], settings: Path | None) -> None:
     """Show the manifest for one comparison snapshot."""
-    item = find_comparison_archive_in_roots(archive_search_roots(archive_dir, settings), snapshot_id)
+    item = find_comparison_archive_in_roots(
+        archive_search_roots(archive_dir, settings), snapshot_id
+    )
     Console().print_json(data=item.manifest)
     Console().print(f"[dim]{item.path}[/dim]")
 
@@ -1041,7 +1138,9 @@ def show_archive(snapshot_id: str, archive_dir: tuple[Path, ...], settings: Path
 @handle_errors
 def verify_archive(snapshot_id: str, archive_dir: tuple[Path, ...], settings: Path | None) -> None:
     """Verify every recorded file checksum in a comparison snapshot."""
-    item = find_comparison_archive_in_roots(archive_search_roots(archive_dir, settings), snapshot_id)
+    item = find_comparison_archive_in_roots(
+        archive_search_roots(archive_dir, settings), snapshot_id
+    )
     failures = verify_comparison_archive(item)
     if failures:
         raise ValueError("Archive verification failed: " + "; ".join(failures))
@@ -1069,7 +1168,9 @@ def export_archive(
     settings: Path | None,
 ) -> None:
     """Export a complete snapshot archive or its standalone HTML report."""
-    item = find_comparison_archive_in_roots(archive_search_roots(archive_dir, settings), snapshot_id)
+    item = find_comparison_archive_in_roots(
+        archive_search_roots(archive_dir, settings), snapshot_id
+    )
     if output.exists() and not force:
         raise ValueError(f"Output already exists: {output}. Use --force to replace it.")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1107,7 +1208,9 @@ def report_breakdown(
     metric: str | None,
 ) -> None:
     """Create run-count or metric-total breakdown charts."""
-    runs, metrics, plot_height, selected_formats = prepare_analysis(database, settings, metric, formats)
+    runs, metrics, plot_height, selected_formats = prepare_analysis(
+        database, settings, metric, formats
+    )
     breakdown_metrics: list[str | None] = [None, *metrics] if metric is None else metrics
     console = Console()
     for selected_metric in breakdown_metrics:
@@ -1127,7 +1230,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the command tree with optional explicit arguments for tests and modules."""
     try:
         exit_code = cli.main(
-            args=list(argv) if argv is not None else None, prog_name="common-qa", standalone_mode=False
+            args=list(argv) if argv is not None else None,
+            prog_name="common-qa",
+            standalone_mode=False,
         )
         if isinstance(exit_code, int) and exit_code:
             raise SystemExit(exit_code)

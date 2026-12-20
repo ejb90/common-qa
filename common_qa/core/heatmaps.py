@@ -20,7 +20,8 @@ def regression_cells(base: pd.DataFrame, test: pd.DataFrame, policy: GatePolicy)
         if metric in base
         and metric in test
         and all(
-            pd.api.types.is_numeric_dtype(frame[metric]) and not pd.api.types.is_bool_dtype(frame[metric])
+            pd.api.types.is_numeric_dtype(frame[metric])
+            and not pd.api.types.is_bool_dtype(frame[metric])
             for frame in (base, test)
         )
     ]
@@ -49,10 +50,15 @@ def regression_cells(base: pd.DataFrame, test: pd.DataFrame, policy: GatePolicy)
                     reason="Model present on only one side",
                 )
             elif metric in available:
-                selected = comparison[(comparison["model"].astype(str) == model) & (comparison["metric"] == metric)]
+                selected = comparison[
+                    (comparison["model"].astype(str) == model) & (comparison["metric"] == metric)
+                ]
                 try:
                     result = evaluate_gate(
-                        selected, replace(policy, metrics=((metric, rule),)), base_models={model}, test_models={model}
+                        selected,
+                        replace(policy, metrics=((metric, rule),)),
+                        base_models={model},
+                        test_models={model},
                     ).results[0]
                 except ValueError as error:
                     row["reason"] = str(error)
@@ -62,7 +68,9 @@ def regression_cells(base: pd.DataFrame, test: pd.DataFrame, policy: GatePolicy)
                         if result.allowed_change
                         else (0.0 if result.status == "passed" else float("inf"))
                     )
-                    ratio_label = "zero limit exceeded" if ratio == float("inf") else f"{ratio:.2g}x limit"
+                    ratio_label = (
+                        "zero limit exceeded" if ratio == float("inf") else f"{ratio:.2g}x limit"
+                    )
                     row.update(
                         status=result.status,
                         limit_used=min(ratio, 2.0),
@@ -85,11 +93,15 @@ def coverage_cells(runs: pd.DataFrame, metric: str | None = None) -> pd.DataFram
         if metric:
             values = pd.to_numeric(group[metric], errors="coerce")
             valid = int((values.notna() & values.abs().lt(float("inf"))).sum())
-        rows.append({"model": str(model), "version": str(version), "runs": len(group), "valid": valid})
+        rows.append(
+            {"model": str(model), "version": str(version), "runs": len(group), "valid": valid}
+        )
     return pd.DataFrame(rows)
 
 
-def stability_cells(runs: pd.DataFrame, policy: GatePolicy, reference: str, minimum_samples: int) -> pd.DataFrame:
+def stability_cells(
+    runs: pd.DataFrame, policy: GatePolicy, reference: str, minimum_samples: int
+) -> pd.DataFrame:
     """Summarize policy pass rates only where every rule has sufficient finite observations."""
     if minimum_samples < 1:
         raise ValueError("Minimum samples must be at least one")
@@ -107,12 +119,16 @@ def stability_cells(runs: pd.DataFrame, policy: GatePolicy, reference: str, mini
                 group = frame[frame["model"].astype(str) == model]
                 for metric in policy.metric_names:
                     values = (
-                        pd.to_numeric(group[metric], errors="coerce") if metric in group else pd.Series(dtype=float)
+                        pd.to_numeric(group[metric], errors="coerce")
+                        if metric in group
+                        else pd.Series(dtype=float)
                     )
                     samples.append(int((values.notna() & values.abs().lt(float("inf"))).sum()))
             count = min(samples)
             passed = int((selected["status"] == "passed").sum()) if not selected.empty else 0
-            known = len(selected) == len(policy.metrics) and not (selected["status"] == "unknown").any()
+            known = (
+                len(selected) == len(policy.metrics) and not (selected["status"] == "unknown").any()
+            )
             ready = count >= minimum_samples and known and version != reference
             rows.append(
                 {

@@ -27,7 +27,9 @@ def window_start(now: pd.Timestamp, days: int) -> pd.Timestamp:
     return pd.Timestamp(now.to_pydatetime() - timedelta(days=days))
 
 
-def complete_periods(periods: pd.DataFrame, period: str, cutoff: pd.Timestamp, now: pd.Timestamp) -> pd.DataFrame:
+def complete_periods(
+    periods: pd.DataFrame, period: str, cutoff: pd.Timestamp, now: pd.Timestamp
+) -> pd.DataFrame:
     """Distinguish empty activity buckets from runs with unknown resource measurements."""
     cursor = cutoff.to_pydatetime().replace(hour=0, minute=0, second=0, microsecond=0)
     if period == "week":
@@ -132,14 +134,19 @@ class TrendOptions:
                 or not all(isinstance(v, str) and v.strip() for v in values)
             ):
                 raise ValueError(f"trends.{name} must be a non-empty list of status values")
-            object.__setattr__(self, name, tuple(dict.fromkeys(value.strip().lower() for value in values)))
+            object.__setattr__(
+                self, name, tuple(dict.fromkeys(value.strip().lower() for value in values))
+            )
         if set(self.failed_statuses) & set(self.passed_statuses):
             raise ValueError("Failed and passed status values must not overlap")
 
     @classmethod
     def from_mapping(cls, settings: dict[str, Any]) -> TrendOptions:
         """Validate aggregation intervals, mappings, and wallclock conversion."""
-        values = {name: settings.get(name, field.default) for name, field in cls.__dataclass_fields__.items()}
+        values = {
+            name: settings.get(name, field.default)
+            for name, field in cls.__dataclass_fields__.items()
+        }
         positive_integer(values["days"], "trends.days")
         positive_integer(values["top_users"], "trends.top_users")
         if values["period"] not in {"day", "week", "month"}:
@@ -157,7 +164,12 @@ class TrendOptions:
         if values["breakdown"] not in {"overall", "platform", "user"}:
             raise ValueError("trends.breakdown must be overall, platform, or user")
         scale = values["wallclock_seconds_per_unit"]
-        if isinstance(scale, bool) or not isinstance(scale, int | float) or not math.isfinite(scale) or scale <= 0:
+        if (
+            isinstance(scale, bool)
+            or not isinstance(scale, int | float)
+            or not math.isfinite(scale)
+            or scale <= 0
+        ):
             raise ValueError("trends.wallclock_seconds_per_unit must be positive and finite")
         return cls(**values)
 
@@ -197,7 +209,15 @@ def recent_overview(
     projection = ", ".join(
         f"{column(name)} AS {_quote(name)}"
         for name in dict.fromkeys(
-            ["uid", "name", "model", "version", "date", *(["modified"] if "modified" in sources else []), *metrics]
+            [
+                "uid",
+                "name",
+                "model",
+                "version",
+                "date",
+                *(["modified"] if "modified" in sources else []),
+                *metrics,
+            ]
         )
     )
     model, version = column("model"), column("version")
@@ -317,7 +337,12 @@ def trend_overview(
         "COALESCE(run_status = ANY(?::VARCHAR[]), FALSE) AS is_pass "
         "FROM normalized WHERE stamp BETWEEN ? AND ?) "
     )
-    window = [list(options.failed_statuses), list(options.passed_statuses), cutoff.to_pydatetime(), now.to_pydatetime()]
+    window = [
+        list(options.failed_statuses),
+        list(options.passed_statuses),
+        cutoff.to_pydatetime(),
+        now.to_pydatetime(),
+    ]
     aggregates = (
         "COUNT(*) AS runs, COUNT(DISTINCT model) AS models, COUNT(DISTINCT version) AS versions, "
         "COUNT(DISTINCT username) AS active_users, COUNT(DISTINCT platform) AS platforms, "
@@ -360,7 +385,9 @@ def trend_overview(
             .to_pandas()
         )
 
-    def model_outcomes(prefix: str, table: str, *, grouped: bool = False, whole_window: bool = False) -> pd.DataFrame:
+    def model_outcomes(
+        prefix: str, table: str, *, grouped: bool = False, whole_window: bool = False
+    ) -> pd.DataFrame:
         dimensions = [] if whole_window else [f"date_trunc('{options.period}', stamp) AS period"]
         if grouped:
             dimensions.append('group_name AS "group"')
@@ -386,11 +413,14 @@ def trend_overview(
             "COUNT(*) FILTER (WHERE failed OR NOT unknown) AS assessed_models, "
             "COUNT(*) FILTER (WHERE NOT failed AND unknown) AS unknown_models, "
             "100.0 * COUNT(*) FILTER (WHERE failed) / NULLIF(COUNT(*) FILTER (WHERE failed OR NOT unknown), 0) "
-            "AS failed_model_percentage FROM model_outcomes " + ("GROUP BY " + group_keys if group_keys else "")
+            "AS failed_model_percentage FROM model_outcomes "
+            + ("GROUP BY " + group_keys if group_keys else "")
         )
         return connection.execute(per_model + query, window).to_arrow_table().to_pandas()
 
-    def attach_outcomes(frame: pd.DataFrame, outcomes: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    def attach_outcomes(
+        frame: pd.DataFrame, outcomes: pd.DataFrame, keys: list[str]
+    ) -> pd.DataFrame:
         outcomes["period"] = pd.to_datetime(outcomes["period"], utc=True)
         result = frame.merge(outcomes, how="left", on=keys)
         for name in ("observed_models", "failed_models", "assessed_models", "unknown_models"):
@@ -422,12 +452,18 @@ def trend_overview(
         )
         parts = []
         for group, rows in grouped.groupby("group", sort=False):
-            parts.append(complete_periods(rows.drop(columns="group"), options.period, cutoff, now).assign(group=group))
+            parts.append(
+                complete_periods(rows.drop(columns="group"), options.period, cutoff, now).assign(
+                    group=group
+                )
+            )
         if parts:
             # Classify distinct models after pooling Other, so a model is never counted twice.
             raw_breakdowns = pd.concat(parts, ignore_index=True)
             breakdowns = attach_outcomes(
-                raw_breakdowns, model_outcomes(grouped_cte, "labelled", grouped=True), ["period", "group"]
+                raw_breakdowns,
+                model_outcomes(grouped_cte, "labelled", grouped=True),
+                ["period", "group"],
             )
         else:
             breakdowns = periods.assign(group="All runs")

@@ -117,7 +117,9 @@ def test_doctor_reports_healthy_database_as_text_and_json(
     assert report["findings"] == []
 
 
-def test_doctor_json_failure_is_structured_and_exits_one(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_doctor_json_failure_is_structured_and_exits_one(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Contract violations remain machine-readable before the command exits one."""
     database = tmp_path / "runs.duckdb"
     with duckdb.connect(str(database)) as connection:
@@ -139,7 +141,9 @@ def test_removed_top_level_commands_have_no_legacy_alias(removed_command: str) -
         main([removed_command, "--help"])
 
 
-def test_serve_forwards_settings_and_streamlit_arguments(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_serve_forwards_settings_and_streamlit_arguments(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The serve command separates Streamlit and application arguments."""
     settings_path = tmp_path / "settings.toml"
     settings_path.write_text("[page]\ntitle = 'Test'\n", encoding="utf-8")
@@ -180,7 +184,9 @@ def test_serve_restricts_unsafe_pickle_to_loopback(monkeypatch: pytest.MonkeyPat
         main(["serve", "--allow-unsafe-pickle", "--", "--server.address=0.0.0.0"])
 
 
-def test_default_formats_do_not_require_png_dependencies(database_path: Path, tmp_path: Path) -> None:
+def test_default_formats_do_not_require_png_dependencies(
+    database_path: Path, tmp_path: Path
+) -> None:
     """A standard CLI invocation defaults to formats supported by the base installation."""
     output_dir = tmp_path / "default-formats"
     main(
@@ -420,11 +426,15 @@ def test_passing_version_gate_writes_clean_junit_and_snapshot(
     snapshot = next(archive_dir.iterdir())
     assert suite.failures == 0
     assert "Saved gate snapshot" in captured.err
-    assert (snapshot / "gate-policy.toml").read_text(encoding="utf-8") == policy.read_text(encoding="utf-8")
+    assert (snapshot / "gate-policy.toml").read_text(encoding="utf-8") == policy.read_text(
+        encoding="utf-8"
+    )
     assert (snapshot / "gate-results.xml").read_text(encoding="utf-8") == captured.out
 
 
-def test_failing_gate_writes_junit_and_archive_before_exit_one(database_path: Path, tmp_path: Path) -> None:
+def test_failing_gate_writes_junit_and_archive_before_exit_one(
+    database_path: Path, tmp_path: Path
+) -> None:
     """Policy regressions use exit 1 without discarding their report or snapshot."""
     archive_dir = tmp_path / "archive"
     output = tmp_path / "gate.xml"
@@ -451,7 +461,9 @@ def test_failing_gate_writes_junit_and_archive_before_exit_one(database_path: Pa
     suite = next(iter(JUnitXml.fromfile(output)))
     snapshot = next(archive_dir.iterdir())
     assert suite.failures == 2
-    assert (snapshot / "gate-results.xml").read_text(encoding="utf-8") == output.read_text(encoding="utf-8")
+    assert (snapshot / "gate-results.xml").read_text(encoding="utf-8") == output.read_text(
+        encoding="utf-8"
+    )
     assert "FAILED" in (snapshot / "report.html").read_text(encoding="utf-8")
 
 
@@ -486,7 +498,9 @@ def test_model_and_collection_gates_share_policy_evaluation(
     assert next(iter(JUnitXml.fromfile(output))).failures == 0
 
 
-def test_gate_configuration_errors_exit_two_without_archive(database_path: Path, tmp_path: Path) -> None:
+def test_gate_configuration_errors_exit_two_without_archive(
+    database_path: Path, tmp_path: Path
+) -> None:
     """Invalid policy inputs are distinct from evaluated policy failures."""
     policy = tmp_path / "invalid.toml"
     policy.write_text(
@@ -514,7 +528,9 @@ def test_gate_configuration_errors_exit_two_without_archive(database_path: Path,
     assert not archive_dir.exists()
 
 
-def test_gate_output_requires_force_for_atomic_replacement(database_path: Path, tmp_path: Path) -> None:
+def test_gate_output_requires_force_for_atomic_replacement(
+    database_path: Path, tmp_path: Path
+) -> None:
     """Existing reports are preserved unless replacement is explicitly authorized."""
     policy = write_gate_policy(tmp_path, tolerance=1.0)
     output = tmp_path / "gate.xml"
@@ -599,7 +615,9 @@ def test_compare_runs_and_archive_commands(
     assert report.exists()
 
 
-def test_breakdown_command_writes_plot(database_path: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_breakdown_command_writes_plot(
+    database_path: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The breakdown command prints source values and writes an interactive donut plot."""
     output_dir = tmp_path / "plots"
     run_cli(database_path, output_dir, ["report", "breakdown", "--by", "model"])
@@ -634,7 +652,9 @@ def test_breakdown_command_defaults_to_run_counts(
     assert (output_dir / "breakdown_version_sum_error.html").exists()
 
 
-def test_models_report_defaults_to_every_numeric_metric(database_path: Path, tmp_path: Path) -> None:
+def test_models_report_defaults_to_every_numeric_metric(
+    database_path: Path, tmp_path: Path
+) -> None:
     """Omitting --metric writes one model plot per available numeric variable."""
     output_dir = tmp_path / "plots"
     main(
@@ -685,7 +705,9 @@ def test_reports_print_destination_and_verbose_paths(
 
 
 @pytest.mark.parametrize("archive_format", ["tar.gz", "zip"])
-def test_comparison_format_flags_and_portable_export(database_path: Path, tmp_path: Path, archive_format: str) -> None:
+def test_comparison_format_flags_and_portable_export(
+    database_path: Path, tmp_path: Path, archive_format: str
+) -> None:
     """CLI overrides TOML table defaults and exports the selected complete archive."""
     import tarfile
     from zipfile import ZipFile
@@ -717,11 +739,24 @@ def test_comparison_format_flags_and_portable_export(database_path: Path, tmp_pa
     assert archive.manifest["data_format"] == "all"
     assert archive.manifest["archive_format"] == archive_format
     output = tmp_path / f"comparison.{archive_format}"
-    main(["archive", "export", archive.snapshot_id, "--archive-dir", str(root), "--output", str(output)])
+    main(
+        [
+            "archive",
+            "export",
+            archive.snapshot_id,
+            "--archive-dir",
+            str(root),
+            "--output",
+            str(output),
+        ]
+    )
     if archive_format == "zip":
         with ZipFile(output) as bundle:
             names = bundle.namelist()
     else:
         with tarfile.open(output, "r:gz") as bundle:
             names = bundle.getnames()
-    assert all(f"{archive.path.name}/comparison.{extension}" in names for extension in ("parquet", "json", "csv"))
+    assert all(
+        f"{archive.path.name}/comparison.{extension}" in names
+        for extension in ("parquet", "json", "csv")
+    )

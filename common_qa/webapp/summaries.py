@@ -69,7 +69,9 @@ def show_navigation_cards(
                 with st.container(height="stretch"):
                     heading = f"{TAB_ICONS[key]} {label}" if key in TAB_ICONS else label
                     st.markdown(f"#### {heading}")
-                    st.caption(TAB_DESCRIPTIONS.get(key, f"Explore {label.lower()} in the run database."))
+                    st.caption(
+                        TAB_DESCRIPTIONS.get(key, f"Explore {label.lower()} in the run database.")
+                    )
                 st.button(
                     f"Open {label}",
                     key=f"overview_nav_{key}",
@@ -119,9 +121,15 @@ def show_summary(
             if item == "runs":
                 value = statistics["runs"] if statistics is not None else len(filtered)
             elif item == "versions":
-                value = statistics["versions"] if statistics is not None else filtered["version"].nunique()
+                value = (
+                    statistics["versions"]
+                    if statistics is not None
+                    else filtered["version"].nunique()
+                )
             elif item == "models":
-                value = statistics["models"] if statistics is not None else filtered["model"].nunique()
+                value = (
+                    statistics["models"] if statistics is not None else filtered["model"].nunique()
+                )
             else:
                 value = "n/a"
             top_columns[index % len(top_columns)].metric(TOP_SUMMARY_LABELS[item], value)
@@ -152,7 +160,11 @@ def show_stored_summary(
     summary: dict[str, Any],
 ) -> None:
     """Render every displayable value supplied by the summary table."""
-    display_items = [(name, value) for name, value in summary.items() if name not in {"summary_id", "refreshed_at"}]
+    display_items = [
+        (name, value)
+        for name, value in summary.items()
+        if name not in {"summary_id", "refreshed_at"}
+    ]
     summary_columns = st.columns(min(4, len(display_items)))
     for index, (name, value) in enumerate(display_items):
         formatted_value = f"{value:.4g}" if isinstance(value, int | float) else "n/a"
@@ -190,7 +202,9 @@ def tab_summary_options(
         else []
     )
     summary_aggregations = [
-        aggregation for aggregation in configured_aggregations if aggregation in SUMMARY_AGGREGATIONS
+        aggregation
+        for aggregation in configured_aggregations
+        if aggregation in SUMMARY_AGGREGATIONS
     ]
     return top_items, summary_metrics, summary_aggregations
 

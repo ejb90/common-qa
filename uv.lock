@@ -314,7 +314,7 @@ requires-dist = [
     { name = "pyarrow", specifier = ">=24.0.0" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "rich-click", specifier = ">=1.8.0" },
-    { name = "ruff", marker = "extra == 'docs'", specifier = ">=0.14" },
+    { name = "ruff", marker = "extra == 'docs'", specifier = ">=0.14,<1" },
     { name = "streamlit", marker = "extra == 'web'", specifier = ">=1.58.0" },
 ]
 provides-extras = ["web", "docs", "png"]
@@ -323,7 +323,7 @@ provides-extras = ["web", "docs", "png"]
 dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "pytest-cov", specifier = ">=7.0" },
-    { name = "ruff", specifier = ">=0.14" },
+    { name = "ruff", specifier = ">=0.14,<1" },
     { name = "twine", specifier = ">=6.0" },
     { name = "ty", specifier = ">=1.1,<2" },
 ]

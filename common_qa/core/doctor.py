@@ -89,11 +89,17 @@ def _summary_expectations(
     expressions = ["COUNT(*) AS run_count"]
     for column in summary_settings.get("distinct_columns", []):
         if column in columns:
-            expressions.append(f"COUNT(DISTINCT {quote_identifier(column)}) AS {quote_identifier(f'{column}_count')}")
+            expressions.append(
+                f"COUNT(DISTINCT {quote_identifier(column)}) AS {quote_identifier(f'{column}_count')}"
+            )
     for column in summary_settings.get("mean_columns", []):
         if columns.get(column, "").upper().startswith(NUMERIC_TYPE_PREFIXES):
-            expressions.append(f"AVG({quote_identifier(column)}) AS {quote_identifier(f'mean_{column}')}")
-    cursor = connection.execute(f"SELECT {', '.join(expressions)} FROM {quote_identifier(runs_table)}")
+            expressions.append(
+                f"AVG({quote_identifier(column)}) AS {quote_identifier(f'mean_{column}')}"
+            )
+    cursor = connection.execute(
+        f"SELECT {', '.join(expressions)} FROM {quote_identifier(runs_table)}"
+    )
     values = cursor.fetchone()
     names = [description[0] for description in cursor.description]
     return dict(zip(names, values or (), strict=True))
@@ -136,7 +142,9 @@ def _inspect_summary(
                 table=summary_table,
             )
         )
-    row_count_result = connection.execute(f"SELECT COUNT(*) FROM {quote_identifier(summary_table)}").fetchone()
+    row_count_result = connection.execute(
+        f"SELECT COUNT(*) FROM {quote_identifier(summary_table)}"
+    ).fetchone()
     row_count = int(row_count_result[0]) if row_count_result else 0
     if row_count != 1:
         findings.append(
@@ -215,7 +223,9 @@ def inspect_database(
         )
         return DoctorReport(**report_arguments, run_count=None, findings=tuple(findings))
     if not path.exists():
-        findings.append(_finding("missing_database", f"Database does not exist: {path}", path=str(path)))
+        findings.append(
+            _finding("missing_database", f"Database does not exist: {path}", path=str(path))
+        )
         return DoctorReport(**report_arguments, run_count=None, findings=tuple(findings))
 
     required = required_columns(ingestion_settings)
@@ -251,7 +261,9 @@ def inspect_database(
             return DoctorReport(**report_arguments, run_count=None, findings=tuple(findings))
 
         columns = table_columns(connection, runs_table)
-        count_result = connection.execute(f"SELECT COUNT(*) FROM {quote_identifier(runs_table)}").fetchone()
+        count_result = connection.execute(
+            f"SELECT COUNT(*) FROM {quote_identifier(runs_table)}"
+        ).fetchone()
         run_count = int(count_result[0]) if count_result else 0
 
         for column in required:

@@ -10,7 +10,9 @@ from common_qa.core.comparisons import (
 from common_qa.core.comparisons import (
     build_collection_metric_deltas as core_build_collection_metric_deltas,
 )
-from common_qa.core.comparisons import build_run_scalar_comparison as core_build_run_scalar_comparison
+from common_qa.core.comparisons import (
+    build_run_scalar_comparison as core_build_run_scalar_comparison,
+)
 from common_qa.core.comparisons import (
     build_version_comparison as core_build_version_comparison,
 )
@@ -46,7 +48,9 @@ def build_collection_metric_deltas(
     metrics: list[str],
 ) -> pd.DataFrame:
     """Delegate long-form collection metric deltas to the shared core package."""
-    return core_build_collection_metric_deltas(base_runs, base_label, test_runs, test_label, metrics)
+    return core_build_collection_metric_deltas(
+        base_runs, base_label, test_runs, test_label, metrics
+    )
 
 
 def comparison_metadata(
@@ -81,11 +85,17 @@ def comparison_coverage(
     for model in sorted(base_models | test_models):
         in_base = model in base_models
         in_test = model in test_models
-        status = "shared" if in_base and in_test else f"only_{export_name(base_label if in_base else test_label)}"
+        status = (
+            "shared"
+            if in_base and in_test
+            else f"only_{export_name(base_label if in_base else test_label)}"
+        )
         rows.append({"model": model, "in_base": in_base, "in_test": in_test, "status": status})
     return pd.DataFrame(rows)
 
 
-def build_run_scalar_comparison(top_run: pd.Series, bottom_run: pd.Series, metrics: list[str]) -> pd.DataFrame:
+def build_run_scalar_comparison(
+    top_run: pd.Series, bottom_run: pd.Series, metrics: list[str]
+) -> pd.DataFrame:
     """Delegate scalar run comparisons to the shared core package."""
     return core_build_run_scalar_comparison(top_run, bottom_run, metrics)

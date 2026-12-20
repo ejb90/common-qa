@@ -17,7 +17,13 @@ def gate_policy_toml(policy: GatePolicy) -> str:
     """Serialize a validated policy, quoting arbitrary metric names as TOML keys."""
     lines = ["schema_version = 1", "", "[gate]", f'unmatched_models = "{policy.unmatched_models}"']
     for name, rule in policy.metrics:
-        lines.extend(["", f"[metrics.{json.dumps(name, ensure_ascii=False)}]", f'direction = "{rule.direction}"'])
+        lines.extend(
+            [
+                "",
+                f"[metrics.{json.dumps(name, ensure_ascii=False)}]",
+                f'direction = "{rule.direction}"',
+            ]
+        )
         for field in ("absolute_tolerance", "percentage_tolerance"):
             value = getattr(rule, field)
             if value is not None:
@@ -51,7 +57,9 @@ def save_policy_revision(root: str | Path, name: str, policy: GatePolicy) -> Pat
     target = directory / f"{name}--{uuid4().hex}.toml"
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory, delete=False) as output:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=directory, delete=False
+        ) as output:
             temporary = Path(output.name)
             output.write(source)
         os.replace(temporary, target)

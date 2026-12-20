@@ -77,7 +77,9 @@ def test_load_save_evaluate_and_preserve_policy(tmp_path: Path) -> None:
     assert not app.exception
     assert len(list((tmp_path / "policies").glob("*.toml"))) == 2
     assert read_policy_revision(tmp_path / "policies", original.name) == policy()
-    next(button for button in app.button if button.label == "Preserve evaluated comparison").click().run()
+    next(
+        button for button in app.button if button.label == "Preserve evaluated comparison"
+    ).click().run()
     assert not app.exception
     archives = list_comparison_archives(tmp_path / "archive")
     assert len(archives) == 1

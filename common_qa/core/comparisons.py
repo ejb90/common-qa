@@ -42,13 +42,17 @@ def build_collection_comparison(
             test_mean = test_model_runs[metric].mean()
             base_std = base_model_runs[metric].std(ddof=1)
             test_std = test_model_runs[metric].std(ddof=1)
-            absolute_uncertainty = ((base_std**2 / len(base_model_runs)) + (test_std**2 / len(test_model_runs))) ** 0.5
+            absolute_uncertainty = (
+                (base_std**2 / len(base_model_runs)) + (test_std**2 / len(test_model_runs))
+            ) ** 0.5
             row[f"base_mean_{metric}"] = base_mean
             row[f"base_std_{metric}"] = base_std
             row[f"test_mean_{metric}"] = test_mean
             row[f"test_std_{metric}"] = test_std
             row[f"percent_difference_{metric}"] = percentage_difference(base_mean, test_mean)
-            row[f"percent_uncertainty_{metric}"] = percentage_uncertainty(base_mean, absolute_uncertainty)
+            row[f"percent_uncertainty_{metric}"] = percentage_uncertainty(
+                base_mean, absolute_uncertainty
+            )
         rows.append(row)
     return pd.DataFrame(rows).sort_values("model") if rows else pd.DataFrame()
 
@@ -83,10 +87,17 @@ def build_collection_metric_deltas(
                     "percent_difference": percentage_difference(base_mean, test_mean),
                     "base_std": base_std,
                     "test_std": test_std,
-                    "uncertainty": ((base_std**2 / len(base_model_runs)) + (test_std**2 / len(test_model_runs))) ** 0.5,
+                    "uncertainty": (
+                        (base_std**2 / len(base_model_runs)) + (test_std**2 / len(test_model_runs))
+                    )
+                    ** 0.5,
                     "percent_uncertainty": percentage_uncertainty(
                         base_mean,
-                        ((base_std**2 / len(base_model_runs)) + (test_std**2 / len(test_model_runs))) ** 0.5,
+                        (
+                            (base_std**2 / len(base_model_runs))
+                            + (test_std**2 / len(test_model_runs))
+                        )
+                        ** 0.5,
                     ),
                     "base_runs": len(base_model_runs),
                     "test_runs": len(test_model_runs),
@@ -126,7 +137,9 @@ def build_model_comparison(
         test_mean = test_runs[metric].mean()
         base_std = base_runs[metric].std(ddof=1)
         test_std = test_runs[metric].std(ddof=1)
-        absolute_uncertainty = ((base_std**2 / len(base_runs)) + (test_std**2 / len(test_runs))) ** 0.5
+        absolute_uncertainty = (
+            (base_std**2 / len(base_runs)) + (test_std**2 / len(test_runs))
+        ) ** 0.5
         rows.append(
             {
                 "metric": metric,
@@ -144,7 +157,9 @@ def build_model_comparison(
     return pd.DataFrame(rows)
 
 
-def build_run_scalar_comparison(top_run: pd.Series, bottom_run: pd.Series, metrics: list[str]) -> pd.DataFrame:
+def build_run_scalar_comparison(
+    top_run: pd.Series, bottom_run: pd.Series, metrics: list[str]
+) -> pd.DataFrame:
     """Calculate scalar metric deltas and ratios for a selected pair of runs."""
     rows = []
     for metric in metrics:

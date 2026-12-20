@@ -34,7 +34,9 @@ def show_all_runs(
         key="all_runs_search",
     ).strip()
     configured_columns = settings.get("tables", {}).get("all_runs", {}).get("columns", [])
-    visible_columns = tuple(column for column in configured_columns if column in schema.columns) or schema.columns
+    visible_columns = (
+        tuple(column for column in configured_columns if column in schema.columns) or schema.columns
+    )
     searchable_columns = tuple(
         source
         for column in ("uid", "name", "model", "version", "artifact")
@@ -85,7 +87,9 @@ def show_all_runs(
         search_text,
         searchable_columns,
     )
-    pagination_columns[2].caption(f"Showing {start_index + 1:,}-{end_index:,} of {total_rows:,} runs")
+    pagination_columns[2].caption(
+        f"Showing {start_index + 1:,}-{end_index:,} of {total_rows:,} runs"
+    )
 
     st.dataframe(
         page_data,

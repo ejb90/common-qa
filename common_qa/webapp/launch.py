@@ -14,7 +14,9 @@ def launch_webapp(arguments: Sequence[str] = ()) -> int:
     if importlib.util.find_spec("streamlit") is None:
         raise RuntimeError('The dashboard requires Streamlit; install "common-qa[web]".')
     app_path = files("common_qa.webapp").joinpath("app.py")
-    result = subprocess.run([sys.executable, "-m", "streamlit", "run", str(app_path), *arguments], check=False)
+    result = subprocess.run(
+        [sys.executable, "-m", "streamlit", "run", str(app_path), *arguments], check=False
+    )
     return result.returncode
 
 
