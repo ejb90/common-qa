@@ -4,7 +4,7 @@
 
 # common-qa
 
-[![Checks](https://github.com/ejb90/common-qa/actions/workflows/test.yml/badge.svg)](https://github.com/ejb90/common-qa/actions/workflows/test.yml)
+[![Tests and coverage](https://github.com/ejb90/common-qa/actions/workflows/test.yml/badge.svg)](https://github.com/ejb90/common-qa/actions/workflows/test.yml)
 [![Documentation](https://github.com/ejb90/common-qa/actions/workflows/pages.yml/badge.svg)](https://ejb90.github.io/common-qa/)
 [![License](https://img.shields.io/github/license/ejb90/common-qa)](LICENSE.md)
 

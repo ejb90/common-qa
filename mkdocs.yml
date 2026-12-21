@@ -70,7 +70,7 @@ nav:
       - Ingestion: api/ingest.md
   - Development: development.md
   - Releases: releases.md
-  - Contributing: https://ejb90.github.io/common-tools/contributing/
+  - Contributing: contributing.md
 
 plugins:
   - search
