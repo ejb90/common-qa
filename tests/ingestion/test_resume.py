@@ -54,9 +54,7 @@ def test_resume_skips_committed_batches_and_publishes_complete_database(tmp_path
     assert staging_path(destination).is_file()
     assert bulk_import_status(destination)["committed"] == 2
 
-    result = resumable_bulk_ingest_initial(
-        ((path, None) for path in paths), settings, batch_size=2
-    )
+    result = resumable_bulk_ingest_initial(((path, None) for path in paths), settings, batch_size=2)
 
     assert result["resumed"]
     assert result["imported"] == 1
@@ -85,9 +83,7 @@ def test_failed_input_is_recorded_and_retried(tmp_path: Path) -> None:
     assert status["failures"][0]["source_path"] == str(bad.resolve())
     _artifact(tmp_path, "bad", "bad")
 
-    result = resumable_bulk_ingest_initial(
-        [(first, None), (bad, None)], settings, batch_size=1
-    )
+    result = resumable_bulk_ingest_initial([(first, None), (bad, None)], settings, batch_size=1)
 
     assert result["imported"] == 1
     assert result["skipped"] == 1
@@ -114,9 +110,7 @@ def test_changed_committed_source_blocks_publication(tmp_path: Path) -> None:
     )
 
     with pytest.raises(ValueError, match="Committed source changed"):
-        resumable_bulk_ingest_initial(
-            ((path, None) for path in paths), settings, batch_size=2
-        )
+        resumable_bulk_ingest_initial(((path, None) for path in paths), settings, batch_size=2)
 
     destination = Path(settings["database"]["path"])
     assert not destination.exists()
@@ -129,16 +123,12 @@ def test_duplicate_uid_across_batches_can_be_corrected(tmp_path: Path) -> None:
     second = _artifact(tmp_path, "second", "same")
 
     with pytest.raises(ValueError, match="already committed"):
-        resumable_bulk_ingest_initial(
-            [(first, None), (second, None)], settings, batch_size=1
-        )
+        resumable_bulk_ingest_initial([(first, None), (second, None)], settings, batch_size=1)
     destination = Path(settings["database"]["path"])
     assert bulk_import_status(destination)["committed"] == 1
     _artifact(tmp_path, "second", "other")
 
-    result = resumable_bulk_ingest_initial(
-        [(first, None), (second, None)], settings, batch_size=1
-    )
+    result = resumable_bulk_ingest_initial([(first, None), (second, None)], settings, batch_size=1)
 
     assert result["imported"] == 1
     assert result["skipped"] == 1

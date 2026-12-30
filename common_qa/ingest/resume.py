@@ -69,14 +69,19 @@ def _source_identity(
     return str(path), _digest(identity)
 
 
-def _record_failure(
-    connection: duckdb.DuckDBPyConnection, source_path: str, message: str
-) -> None:
+def _record_failure(connection: duckdb.DuckDBPyConnection, source_path: str, message: str) -> None:
     connection.execute(
         f"INSERT OR REPLACE INTO {quote_identifier(FAILURES_TABLE)} "
         '(source_path, "error", failed_at) VALUES (?, ?, CURRENT_TIMESTAMP)',
         [source_path, message],
     )
+
+
+def _count_rows(connection: duckdb.DuckDBPyConnection, table_name: str) -> int:
+    row = connection.execute(f"SELECT COUNT(*) FROM {quote_identifier(table_name)}").fetchone()
+    if row is None:
+        raise RuntimeError(f"Could not count rows in {table_name}")
+    return int(row[0])
 
 
 def _initialize(
@@ -108,9 +113,7 @@ def _initialize(
                 'source_path VARCHAR PRIMARY KEY, "error" VARCHAR NOT NULL, '
                 "failed_at TIMESTAMP NOT NULL)"
             )
-            connection.execute(
-                f"INSERT INTO {quote_identifier(META_TABLE)} VALUES (?)", [expected]
-            )
+            connection.execute(f"INSERT INTO {quote_identifier(META_TABLE)} VALUES (?)", [expected])
         except Exception:
             connection.execute("ROLLBACK")
             raise
@@ -262,7 +265,11 @@ def resumable_bulk_ingest_initial(
             try:
                 inferred_types.update(_insert_batch(connection, table_name, rows, column_types))
                 checkpoint = pd.DataFrame(
-                    progress, columns=["source_path", "signature", "uid"]
+                    {
+                        "source_path": [source for source, _, _ in progress],
+                        "signature": [signature for _, signature, _ in progress],
+                        "uid": [uid for _, _, uid in progress],
+                    }
                 )
                 connection.register("pending_checkpoint", checkpoint)
                 try:
@@ -286,9 +293,7 @@ def resumable_bulk_ingest_initial(
                 connection.execute("COMMIT")
                 imported += len(rows)
 
-        checkpoint_count = connection.execute(
-            f"SELECT COUNT(*) FROM {quote_identifier(PROGRESS_TABLE)}"
-        ).fetchone()[0]
+        checkpoint_count = _count_rows(connection, PROGRESS_TABLE)
         if not seen or checkpoint_count != len(seen):
             cursor = connection.execute(
                 f"SELECT source_path FROM {quote_identifier(PROGRESS_TABLE)}"
@@ -341,11 +346,9 @@ def bulk_import_status(destination: str | Path) -> dict[str, Any]:
             table_exists(connection, name) for name in (META_TABLE, PROGRESS_TABLE, FAILURES_TABLE)
         ):
             raise ValueError(f"Database has no resumable bulk import records: {database}")
-        committed = connection.execute(
-            f"SELECT COUNT(*) FROM {quote_identifier(PROGRESS_TABLE)}"
-        ).fetchone()[0]
+        committed = _count_rows(connection, PROGRESS_TABLE)
         rows = connection.execute(
-            f"SELECT source_path, \"error\", CAST(failed_at AS VARCHAR) "
+            f'SELECT source_path, "error", CAST(failed_at AS VARCHAR) '
             f"FROM {quote_identifier(FAILURES_TABLE)} ORDER BY source_path"
         ).fetchall()
     return {
