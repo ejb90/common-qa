@@ -24,7 +24,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Check Ruff formatting
-        run: uv run ruff format --diff
+        run: uv run ruff format --check
 
       - name: Check types with ty (advisory)
         continue-on-error: true
