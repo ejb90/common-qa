@@ -597,9 +597,7 @@ def ingest(
 @cli.command("ingest-bulk")
 @click.argument("artifact_root", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-@click.option(
-    "--database", type=click.Path(path_type=Path), help="Path for a new DuckDB database."
-)
+@click.option("--database", type=click.Path(path_type=Path), help="Path for a new DuckDB database.")
 @click.option("--batch-size", type=click.IntRange(min=1), default=1000, show_default=True)
 @handle_errors
 def ingest_bulk(
