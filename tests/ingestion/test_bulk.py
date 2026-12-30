@@ -44,9 +44,10 @@ def test_bulk_import_batches_and_preserves_single_run_path(tmp_path: Path) -> No
 
     assert result["run_count"] == 5
     with duckdb.connect(result["database"]) as connection:
-        assert connection.execute('SELECT COUNT(*), AVG(score) FROM runs').fetchone() == (5, 2.5)
+        assert connection.execute("SELECT COUNT(*), AVG(score) FROM runs").fetchone() == (5, 2.5)
         assert connection.execute("SELECT run_count, mean_score FROM run_summary").fetchone() == (
-            5, 2.5
+            5,
+            2.5,
         )
     extra = _artifact(tmp_path, "extra", _metadata("extra", 6.5))
     ingest_run(extra, None, settings)
@@ -104,7 +105,9 @@ def test_bulk_import_refuses_existing_database(tmp_path: Path) -> None:
     assert database.read_bytes() == b"existing"
 
 
-def test_bulk_command_imports_direct_children(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_bulk_command_imports_direct_children(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     root = tmp_path / "artifacts"
     _artifact(tmp_path, "one", _metadata("one", 1))
     _artifact(tmp_path, "two", _metadata("two", 2))
