@@ -174,6 +174,7 @@ def bulk_ingest_initial(
     count = 0
     batch_count = 0
     columns: dict[str, str] = {}
+    summary_columns: dict[str, str] = {}
     inferred_types: dict[str, str] = {}
     table_name = str(database_settings["runs_table"])
     try:
@@ -201,6 +202,7 @@ def bulk_ingest_initial(
                         raise ValueError(f"Duplicate run UID {duplicate[0]} in bulk import")
                 refresh_summary(connection, settings)
                 columns = table_columns(connection, table_name)
+                summary_columns = table_columns(connection, str(database_settings["summary_table"]))
             except Exception:
                 connection.execute("ROLLBACK")
                 raise
@@ -219,6 +221,7 @@ def bulk_ingest_initial(
         "run_count": count,
         "batch_count": batch_count,
         "column_types": columns,
+        "summary_column_types": summary_columns,
         "inferred_types": inferred_types,
         "dry_run": dry_run,
     }
