@@ -332,6 +332,52 @@ To measure database writing on a given machine, run
 The script supplies metadata dictionaries and excludes archive extraction; measure
 real archive traversal and extraction separately for a production workload.
 
+### Resume an interrupted bulk import
+
+For large imports that may be interrupted, opt into batch checkpoints:
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000 --resume
+```
+
+This creates `initial.duckdb.bulk-partial.duckdb` beside the requested
+destination. Each committed batch records its run rows and per-source checkpoint
+in one transaction. The requested `initial.duckdb` appears only after every
+source in the current input set has been checked and imported. Rerun the same
+command after an interruption or extraction failure. It skips committed sources
+and retries pending ones. The output shows total, newly imported, and skipped
+runs, followed by the created table headers and types.
+
+Inspect progress and recorded per-source failures without changing the import:
+
+```bash
+common-qa ingest-bulk-status initial.duckdb
+common-qa ingest-bulk-status initial.duckdb --format json
+```
+
+The status command reads the checkpoint database while the import is partial
+and the final database once complete. It reports committed counts and failures
+in machine-readable JSON. Failed batches are rolled back; their committed
+predecessors remain. Fix a failed, uncommitted input and rerun. A committed
+source that changes, or disappears from the next input set, blocks publication
+rather than silently replacing it. To intentionally rebuild with changed
+committed sources, choose a new destination or remove the partial checkpoint
+database after verifying it is no longer needed.
+
+Source identity uses the resolved path, file size, modification time, inode,
+and supplied metadata. For directories, it also includes the metadata file's
+stat when available. It does not hash every archive byte or recursively inspect
+other directory artifacts. Keep source files stable during an import and use
+content-addressed or immutable archive storage when stronger change detection
+is required. A resume scans the input directory again; it skips metadata
+extraction for unchanged committed sources. The partial database needs space
+for all committed batches. One DuckDB writer may resume it at a time.
+
+`--resume --dry-run` validates the complete input and prints the proposed
+table schema without changing either the destination or an existing checkpoint.
+It does not advance checkpoints. The ordinary bulk command without `--resume`
+retains its all-or-nothing transaction behavior.
+
 Declare stable column types in `[input.types]` for large imports. Inferred
 types follow the first non-null batch and compatible widening rules. Bulk
 creation rejects existing databases; use the ordinary `ingest` command or

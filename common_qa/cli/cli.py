@@ -50,6 +50,7 @@ from common_qa.core.queries import load_runs, metric_columns, select_collection
 from common_qa.core.settings import load_settings
 from common_qa.ingest.bulk import bulk_ingest_initial
 from common_qa.ingest.core import ingest_run, is_tar_archive
+from common_qa.ingest.resume import bulk_import_status, resumable_bulk_ingest_initial
 from common_qa.ingest.settings import load_settings as load_ingest_settings
 from common_qa.webapp.launch import launch_webapp
 
@@ -639,6 +640,7 @@ def _print_ingest_schema(
 @click.option("--database", type=click.Path(path_type=Path), help="Path for a new DuckDB database.")
 @click.option("--batch-size", type=click.IntRange(min=1), default=1000, show_default=True)
 @click.option("--dry-run", is_flag=True, help="Validate all runs without creating the database.")
+@click.option("--resume", is_flag=True, help="Resume committed batches in a partial bulk database.")
 @handle_errors
 def ingest_bulk(
     artifact_root: Path,
@@ -646,6 +648,7 @@ def ingest_bulk(
     database: Path | None,
     batch_size: int,
     dry_run: bool,
+    resume: bool,
 ) -> None:
     """Create or preview a new database from child directories and tar archives."""
     ingestion_settings = load_ingest_settings(settings)
@@ -656,9 +659,8 @@ def ingest_bulk(
         for entry in artifact_root.iterdir()
         if entry.is_dir() or (entry.is_file() and is_tar_archive(entry))
     )
-    result = bulk_ingest_initial(
-        artifacts, ingestion_settings, batch_size=batch_size, dry_run=dry_run
-    )
+    importer = resumable_bulk_ingest_initial if resume else bulk_ingest_initial
+    result = importer(artifacts, ingestion_settings, batch_size=batch_size, dry_run=dry_run)
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold cyan", justify="right")
     details.add_column()
@@ -671,6 +673,9 @@ def ingest_bulk(
         else f"Ingested {result['run_count']} runs",
     )
     details.add_row("Batches", str(result["batch_count"]))
+    if resume and not dry_run:
+        details.add_row("Imported now", str(result["imported"]))
+        details.add_row("Already committed", str(result["skipped"]))
     details.add_row("Batch size", str(batch_size))
     if dry_run:
         details.add_row("Write", "None; destination database was not created")
@@ -697,6 +702,39 @@ def ingest_bulk(
                 border_style="yellow",
             )
         )
+
+
+@cli.command("ingest-bulk-status")
+@click.argument("database", type=click.Path(path_type=Path))
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["text", "json"]),
+    default="text",
+    show_default=True,
+)
+@handle_errors
+def ingest_bulk_status(database: Path, output_format: str) -> None:
+    """Inspect committed progress and failures from a resumable import."""
+    report = bulk_import_status(database)
+    if output_format == "json":
+        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        return
+    details = Table.grid(padding=(0, 2))
+    details.add_column(style="bold cyan", justify="right")
+    details.add_column()
+    details.add_row("Database", report["database"])
+    details.add_row("Status", "Complete" if report["complete"] else "Partial")
+    details.add_row("Committed runs", str(report["committed"]))
+    details.add_row("Failures", str(len(report["failures"])))
+    Console().print(Panel(details, title="Bulk import status"))
+    if report["failures"]:
+        failures = Table(title="Recorded failures")
+        failures.add_column("Source")
+        failures.add_column("Error")
+        for failure in report["failures"]:
+            failures.add_row(failure["source_path"], failure["error"])
+        Console().print(failures)
 
 
 @cli.command("serve", context_settings={"ignore_unknown_options": True})
