@@ -303,6 +303,11 @@ result = bulk_ingest_initial(
 )
 ```
 
+To measure database writing on a given machine, run
+`uv run python examples/benchmark_bulk_ingest.py --bulk-runs 5000 --single-runs 100`.
+The script supplies metadata dictionaries and excludes archive extraction; measure
+real archive traversal and extraction separately for a production workload.
+
 Declare stable column types in `[input.types]` for large imports. Inferred
 types follow the first non-null batch and compatible widening rules. Bulk
 creation rejects existing databases; use the ordinary `ingest` command or
