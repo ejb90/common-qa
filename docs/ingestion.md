@@ -34,6 +34,18 @@ common-qa ingest store/my-run --database results/experiment.duckdb
 
 Parent directories and the `.duckdb` file are created automatically.
 
+Preview an ingestion without changing the database:
+
+```bash
+common-qa ingest store/my-run --database results/experiment.duckdb --dry-run
+```
+
+The dry run reads and validates the artifact and metadata, checks existing UID
+and type conflicts, and prints the proposed `runs` and `run_summary` table
+headers and storage types. For a new database it also shows the schema that
+would be created. Neither the database nor the artifact is changed. The
+Python `ingest_run(..., dry_run=True)` API returns the same schema information.
+
 ## Ingest a tar archive
 
 Pass an archive in place of the artifact directory:
@@ -263,6 +275,115 @@ common-qa ingest store/replacement-run --clobber
 ```
 
 `--clobber` deletes every row with the incoming UID, then inserts the replacement inside the same transaction. The replacement must still satisfy required-field and type validation. The option changes rows only; it preserves the existing table and its column types. `--force` and `--clobber` cannot be combined.
+
+## Bulk creation of a new database
+
+Use `ingest-bulk` for a large initial load. It scans the direct children of one
+directory, importing each artifact directory and supported tar archive. Other
+files are skipped. Each directory must contain `metadata.json`; archives use
+the same metadata discovery rules as `ingest`.
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000
+```
+
+Preview the full import, including the proposed table headers and types,
+before creating the database:
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000 --dry-run
+```
+
+The bulk dry run validates all rows and duplicate UIDs, reports run and batch
+counts, and discards its temporary staging database. It does not create the
+requested destination. It uses temporary disk space to validate a large
+import while keeping Python memory bounded.
+
+The destination must not exist. This command prepares rows in bounded batches
+and inserts each batch with one DuckDB statement. It checks required values,
+configured types, schema compatibility, and duplicate UIDs across the full
+import. It refreshes the summary once. The entire import is one transaction in
+a staging database in the destination directory; a failure removes that
+database and leaves the destination absent. A successful import is published
+without replacing a destination that appeared in the meantime. The destination
+filesystem must support hard links for that final publication. The transaction
+and staging database can use substantial disk space on a very large import;
+`--batch-size` bounds Python row memory, not database transaction storage.
+
+The Python API also accepts a generator of artifact and metadata pairs, so
+parallel extraction can supply metadata dictionaries directly without writing
+one JSON file per archive:
+
+```python
+from common_qa.ingest import bulk_ingest_initial
+from common_qa.ingest.settings import load_settings
+
+settings = load_settings("ingest.toml")
+settings["database"]["path"] = "initial.duckdb"
+result = bulk_ingest_initial(
+    ((archive_path, metadata_dict) for archive_path, metadata_dict in extracted_runs),
+    settings,
+    batch_size=1000,
+)
+```
+
+To measure database writing on a given machine, run
+`uv run python examples/benchmark_bulk_ingest.py --bulk-runs 5000 --single-runs 100`.
+The script supplies metadata dictionaries and excludes archive extraction; measure
+real archive traversal and extraction separately for a production workload.
+
+### Resume an interrupted bulk import
+
+For large imports that may be interrupted, opt into batch checkpoints:
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000 --resume
+```
+
+This creates `initial.duckdb.bulk-partial.duckdb` beside the requested
+destination. Each committed batch records its run rows and per-source checkpoint
+in one transaction. The requested `initial.duckdb` appears only after every
+source in the current input set has been checked and imported. Rerun the same
+command after an interruption or extraction failure. It skips committed sources
+and retries pending ones. The output shows total, newly imported, and skipped
+runs, followed by the created table headers and types.
+
+Inspect progress and recorded per-source failures without changing the import:
+
+```bash
+common-qa ingest-bulk-status initial.duckdb
+common-qa ingest-bulk-status initial.duckdb --format json
+```
+
+The status command reads the checkpoint database while the import is partial
+and the final database once complete. It reports committed counts and failures
+in machine-readable JSON. Failed batches are rolled back; their committed
+predecessors remain. Fix a failed, uncommitted input and rerun. A committed
+source that changes, or disappears from the next input set, blocks publication
+rather than silently replacing it. To intentionally rebuild with changed
+committed sources, choose a new destination or remove the partial checkpoint
+database after verifying it is no longer needed.
+
+Source identity uses the resolved path, file size, modification time, inode,
+and supplied metadata. For directories, it also includes the metadata file's
+stat when available. It does not hash every archive byte or recursively inspect
+other directory artifacts. Keep source files stable during an import and use
+content-addressed or immutable archive storage when stronger change detection
+is required. A resume scans the input directory again; it skips metadata
+extraction for unchanged committed sources. The partial database needs space
+for all committed batches. One DuckDB writer may resume it at a time.
+
+`--resume --dry-run` validates the complete input and prints the proposed
+table schema without changing either the destination or an existing checkpoint.
+It does not advance checkpoints. The ordinary bulk command without `--resume`
+retains its all-or-nothing transaction behavior.
+
+Declare stable column types in `[input.types]` for large imports. Inferred
+types follow the first non-null batch and compatible widening rules. Bulk
+creation rejects existing databases; use the ordinary `ingest` command or
+`ingest_runs` API to add or replace runs in an existing database. Interrupted
+imports start again from the beginning; checkpointed resumption is tracked
+separately in [issue #3](https://github.com/ejb90/common-qa/issues/3).
 
 ## Ingest several directories
 

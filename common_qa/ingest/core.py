@@ -612,7 +612,7 @@ def ingest_runs(
     return results
 
 
-def ingest_run(
+def preview_ingest_run(
     artifact_dir: str | Path,
     metadata_path: str | Path | dict[str, Any] | None,
     settings: dict[str, Any],
@@ -620,5 +620,89 @@ def ingest_run(
     force: bool = False,
     clobber: bool = False,
 ) -> dict[str, Any]:
-    """Append metadata from an artifact directory or tar archive and refresh summaries."""
+    """Validate one run against an existing database without changing it."""
+    if force and clobber:
+        raise ValueError("Choose either force recovery or clobber replacement, not both")
+    row = _prepare_row(artifact_dir, metadata_path, settings)
+    required = required_columns(settings)
+    artifact_column = str(settings["input"].get("artifact_column", "artifact"))
+    column_types = {artifact_column: "VARCHAR", **configured_column_types(settings)}
+    database_settings = settings["database"]
+    database_path = Path(database_settings["path"])
+    table_name = str(database_settings["runs_table"])
+    if database_path.exists() and not database_path.is_file():
+        raise ValueError(f"Database path is not a file: {database_path}")
+
+    existing: dict[str, str] = {}
+    replaced_rows = 0
+    if database_path.is_file():
+        with duckdb.connect(str(database_path), read_only=True) as source:
+            if table_exists(source, table_name):
+                existing = table_columns(source, table_name)
+            if "uid" in row:
+                replaced_rows = handle_uid_conflict(
+                    source,
+                    table_name,
+                    row["uid"],
+                    required,
+                    force=force,
+                    clobber=clobber,
+                )
+            if (
+                existing.get("date", "").upper() == "VARCHAR"
+                and column_types.get("date") == "TIMESTAMP"
+            ):
+                invalid = source.execute(
+                    f"SELECT COUNT(*) FROM {quote_identifier(table_name)} "
+                    f"WHERE {quote_identifier('date')} IS NOT NULL "
+                    f"AND TRY_CAST({quote_identifier('date')} AS TIMESTAMP) IS NULL"
+                ).fetchone()
+                if invalid and invalid[0]:
+                    raise ValueError("Existing date values cannot be converted to TIMESTAMP")
+
+    with duckdb.connect(":memory:") as simulated:
+        if existing:
+            definitions = ", ".join(
+                f"{quote_identifier(name)} {type_name}" for name, type_name in existing.items()
+            )
+            simulated.execute(f"CREATE TABLE {quote_identifier(table_name)} ({definitions})")
+        inferred_types = append_row(
+            simulated,
+            table_name,
+            row,
+            column_types,
+            replace_uid=row.get("uid") if replaced_rows else None,
+        )
+        refresh_summary(simulated, settings)
+        run_types = table_columns(simulated, table_name)
+        summary_types = table_columns(simulated, str(database_settings["summary_table"]))
+    return {
+        "database": str(database_path),
+        "runs_table": table_name,
+        "summary_table": database_settings["summary_table"],
+        "columns": list(row),
+        "inferred_types": inferred_types,
+        "replaced": replaced_rows > 0,
+        "replaced_rows": replaced_rows,
+        "dry_run": True,
+        "would_create_database": not database_path.exists(),
+        "column_types": run_types,
+        "summary_column_types": summary_types,
+    }
+
+
+def ingest_run(
+    artifact_dir: str | Path,
+    metadata_path: str | Path | dict[str, Any] | None,
+    settings: dict[str, Any],
+    *,
+    force: bool = False,
+    clobber: bool = False,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Append one run, or validate it without writing when dry_run is set."""
+    if dry_run:
+        return preview_ingest_run(
+            artifact_dir, metadata_path, settings, force=force, clobber=clobber
+        )
     return ingest_runs([(artifact_dir, metadata_path)], settings, force=force, clobber=clobber)[0]
