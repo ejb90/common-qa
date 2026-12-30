@@ -34,6 +34,18 @@ common-qa ingest store/my-run --database results/experiment.duckdb
 
 Parent directories and the `.duckdb` file are created automatically.
 
+Preview an ingestion without changing the database:
+
+```bash
+common-qa ingest store/my-run --database results/experiment.duckdb --dry-run
+```
+
+The dry run reads and validates the artifact and metadata, checks existing UID
+and type conflicts, and prints the proposed `runs` and `run_summary` table
+headers and storage types. For a new database it also shows the schema that
+would be created. Neither the database nor the artifact is changed. The
+Python `ingest_run(..., dry_run=True)` API returns the same schema information.
+
 ## Ingest a tar archive
 
 Pass an archive in place of the artifact directory:
@@ -274,6 +286,18 @@ the same metadata discovery rules as `ingest`.
 ```bash
 common-qa ingest-bulk store --database initial.duckdb --batch-size 1000
 ```
+
+Preview the full import, including the proposed table headers and types,
+before creating the database:
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000 --dry-run
+```
+
+The bulk dry run validates all rows and duplicate UIDs, reports run and batch
+counts, and discards its temporary staging database. It does not create the
+requested destination. It uses temporary disk space to validate a large
+import while keeping Python memory bounded.
 
 The destination must not exist. This command prepares rows in bounded batches
 and inserts each batch with one DuckDB statement. It checks required values,
