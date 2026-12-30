@@ -102,6 +102,9 @@ jobs:
       - name: Install release tooling
         run: uv sync --locked --group dev --extra web
 
+      - name: Benchmark bulk ingestion
+        run: uv run python examples/benchmark_bulk_ingest.py --bulk-runs 5000 --single-runs 100
+
       - name: Build and validate distributions
         run: |
           uv build
