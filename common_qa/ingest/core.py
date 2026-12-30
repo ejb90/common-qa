@@ -670,6 +670,9 @@ def preview_ingest_run(
             column_types,
             replace_uid=row.get("uid") if replaced_rows else None,
         )
+        refresh_summary(simulated, settings)
+        run_types = table_columns(simulated, table_name)
+        summary_types = table_columns(simulated, str(database_settings["summary_table"]))
     return {
         "database": str(database_path),
         "runs_table": table_name,
@@ -680,6 +683,8 @@ def preview_ingest_run(
         "replaced_rows": replaced_rows,
         "dry_run": True,
         "would_create_database": not database_path.exists(),
+        "column_types": run_types,
+        "summary_column_types": summary_types,
     }
 
 
