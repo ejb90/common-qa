@@ -264,6 +264,52 @@ common-qa ingest store/replacement-run --clobber
 
 `--clobber` deletes every row with the incoming UID, then inserts the replacement inside the same transaction. The replacement must still satisfy required-field and type validation. The option changes rows only; it preserves the existing table and its column types. `--force` and `--clobber` cannot be combined.
 
+## Bulk creation of a new database
+
+Use `ingest-bulk` for a large initial load. It scans the direct children of one
+directory, importing each artifact directory and supported tar archive. Other
+files are skipped. Each directory must contain `metadata.json`; archives use
+the same metadata discovery rules as `ingest`.
+
+```bash
+common-qa ingest-bulk store --database initial.duckdb --batch-size 1000
+```
+
+The destination must not exist. This command prepares rows in bounded batches
+and inserts each batch with one DuckDB statement. It checks required values,
+configured types, schema compatibility, and duplicate UIDs across the full
+import. It refreshes the summary once. The entire import is one transaction in
+a staging database in the destination directory; a failure removes that
+database and leaves the destination absent. A successful import is published
+without replacing a destination that appeared in the meantime. The destination
+filesystem must support hard links for that final publication. The transaction
+and staging database can use substantial disk space on a very large import;
+`--batch-size` bounds Python row memory, not database transaction storage.
+
+The Python API also accepts a generator of artifact and metadata pairs, so
+parallel extraction can supply metadata dictionaries directly without writing
+one JSON file per archive:
+
+```python
+from common_qa.ingest import bulk_ingest_initial
+from common_qa.ingest.settings import load_settings
+
+settings = load_settings("ingest.toml")
+settings["database"]["path"] = "initial.duckdb"
+result = bulk_ingest_initial(
+    ((archive_path, metadata_dict) for archive_path, metadata_dict in extracted_runs),
+    settings,
+    batch_size=1000,
+)
+```
+
+Declare stable column types in `[input.types]` for large imports. Inferred
+types follow the first non-null batch and compatible widening rules. Bulk
+creation rejects existing databases; use the ordinary `ingest` command or
+`ingest_runs` API to add or replace runs in an existing database. Interrupted
+imports start again from the beginning; checkpointed resumption is tracked
+separately in [issue #3](https://github.com/ejb90/common-qa/issues/3).
+
 ## Ingest several directories
 
 The command accepts one artifact directory or tar archive at a time. A shell loop can ingest an existing store:
