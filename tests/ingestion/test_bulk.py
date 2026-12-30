@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import tarfile
+from io import BytesIO
 from pathlib import Path
 
 import duckdb
@@ -103,6 +105,34 @@ def test_bulk_import_refuses_existing_database(tmp_path: Path) -> None:
         bulk_ingest_initial([(artifact, None)], settings)
 
     assert database.read_bytes() == b"existing"
+
+
+def test_bulk_import_accepts_metadata_dict_without_json(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    artifact = tmp_path / "artifact"
+    artifact.mkdir()
+
+    result = bulk_ingest_initial([(artifact, _metadata("direct", 3))], settings)
+
+    with duckdb.connect(result["database"]) as connection:
+        assert connection.execute("SELECT uid, score FROM runs").fetchone() == ("direct", 3)
+
+
+def test_bulk_command_imports_tar_archive(tmp_path: Path) -> None:
+    root = tmp_path / "archives"
+    root.mkdir()
+    archive_path = root / "run.tar.gz"
+    payload = json.dumps(_metadata("archived", 4)).encode()
+    with tarfile.open(archive_path, "w:gz") as archive:
+        member = tarfile.TarInfo("metadata.json")
+        member.size = len(payload)
+        archive.addfile(member, BytesIO(payload))
+    database = tmp_path / "archive.duckdb"
+
+    main(["ingest-bulk", str(root), "--database", str(database)])
+
+    with duckdb.connect(str(database)) as connection:
+        assert connection.execute("SELECT uid FROM runs").fetchone()[0] == "archived"
 
 
 def test_bulk_command_imports_direct_children(
