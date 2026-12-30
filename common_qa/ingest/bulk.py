@@ -141,6 +141,7 @@ def bulk_ingest_initial(
     settings: dict[str, Any],
     *,
     batch_size: int = 1000,
+    dry_run: bool = False,
 ) -> dict[str, Any]:
     """Create a new database from bounded batches and publish it after success.
 
@@ -171,6 +172,8 @@ def bulk_ingest_initial(
     temporary = Path(temporary_name)
     temporary.unlink()
     count = 0
+    batch_count = 0
+    columns: dict[str, str] = {}
     inferred_types: dict[str, str] = {}
     table_name = str(database_settings["runs_table"])
     try:
@@ -186,6 +189,7 @@ def bulk_ingest_initial(
                             raise ValueError(f"Cannot ingest {artifact}: {error}") from error
                     inferred_types.update(_insert_batch(connection, table_name, rows, column_types))
                     count += len(rows)
+                    batch_count += 1
                 if "uid" in table_columns(connection, table_name):
                     duplicate = connection.execute(
                         f"SELECT CAST({quote_identifier('uid')} AS VARCHAR), COUNT(*) "
@@ -196,13 +200,15 @@ def bulk_ingest_initial(
                     if duplicate:
                         raise ValueError(f"Duplicate run UID {duplicate[0]} in bulk import")
                 refresh_summary(connection, settings)
+                columns = table_columns(connection, table_name)
             except Exception:
                 connection.execute("ROLLBACK")
                 raise
             else:
                 connection.execute("COMMIT")
         # Publish without overwriting a destination created during this import.
-        os.link(temporary, destination)
+        if not dry_run:
+            os.link(temporary, destination)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -211,5 +217,8 @@ def bulk_ingest_initial(
         "runs_table": table_name,
         "summary_table": database_settings["summary_table"],
         "run_count": count,
+        "batch_count": batch_count,
+        "column_types": columns,
         "inferred_types": inferred_types,
+        "dry_run": dry_run,
     }
