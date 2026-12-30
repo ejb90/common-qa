@@ -48,7 +48,8 @@ from common_qa.core.gates import (
 )
 from common_qa.core.queries import load_runs, metric_columns, select_collection
 from common_qa.core.settings import load_settings
-from common_qa.ingest.core import ingest_run
+from common_qa.ingest.bulk import bulk_ingest_initial
+from common_qa.ingest.core import ingest_run, is_tar_archive
 from common_qa.ingest.settings import load_settings as load_ingest_settings
 from common_qa.webapp.launch import launch_webapp
 
@@ -76,7 +77,7 @@ def handle_errors(
     def wrapped(*args: CallbackParams.args, **kwargs: CallbackParams.kwargs) -> CallbackResult:
         try:
             return function(*args, **kwargs)
-        except (FileNotFoundError, ValueError) as error:
+        except (OSError, ValueError) as error:
             raise click.ClickException(str(error)) from error
 
     return wrapped
@@ -590,6 +591,35 @@ def ingest(
                 title="[bold yellow]⚠ Inferred column types",
                 border_style="yellow",
             )
+        )
+
+
+@cli.command("ingest-bulk")
+@click.argument("artifact_root", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option(
+    "--database", type=click.Path(path_type=Path), help="Path for a new DuckDB database."
+)
+@click.option("--batch-size", type=click.IntRange(min=1), default=1000, show_default=True)
+@handle_errors
+def ingest_bulk(
+    artifact_root: Path, settings: Path | None, database: Path | None, batch_size: int
+) -> None:
+    """Create a new database from direct child directories and tar archives."""
+    ingestion_settings = load_ingest_settings(settings)
+    if database is not None:
+        ingestion_settings["database"]["path"] = str(database)
+    artifacts = (
+        (entry, None)
+        for entry in artifact_root.iterdir()
+        if entry.is_dir() or (entry.is_file() and is_tar_archive(entry))
+    )
+    result = bulk_ingest_initial(artifacts, ingestion_settings, batch_size=batch_size)
+    click.echo(f"Ingested {result['run_count']} runs into {result['database']}")
+    if result["inferred_types"]:
+        click.echo(
+            "Inferred new column types; declare them in [input.types] for a stable schema: "
+            + ", ".join(f"{key}={value}" for key, value in result["inferred_types"].items())
         )
 
 
