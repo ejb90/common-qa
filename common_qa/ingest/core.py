@@ -648,7 +648,10 @@ def preview_ingest_run(
                     force=force,
                     clobber=clobber,
                 )
-            if existing.get("date", "").upper() == "VARCHAR" and column_types.get("date") == "TIMESTAMP":
+            if (
+                existing.get("date", "").upper() == "VARCHAR"
+                and column_types.get("date") == "TIMESTAMP"
+            ):
                 invalid = source.execute(
                     f"SELECT COUNT(*) FROM {quote_identifier(table_name)} "
                     f"WHERE {quote_identifier('date')} IS NOT NULL "
