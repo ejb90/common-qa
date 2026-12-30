@@ -535,6 +535,7 @@ def doctor(
     is_flag=True,
     help="Delete all same-UID rows and replace them, even when complete.",
 )
+@click.option("--dry-run", is_flag=True, help="Validate and preview this run without writing.")
 @handle_errors
 def ingest(
     artifact_path: Path,
@@ -543,6 +544,7 @@ def ingest(
     database: Path | None,
     force: bool,
     clobber: bool,
+    dry_run: bool,
 ) -> None:
     """Append metadata from an artifact directory or tar archive to DuckDB.
 
@@ -563,7 +565,9 @@ def ingest(
     ingestion_settings = load_ingest_settings(settings)
     if database is not None:
         ingestion_settings["database"]["path"] = str(database)
-    result = ingest_run(artifact_path, metadata, ingestion_settings, force=force, clobber=clobber)
+    result = ingest_run(
+        artifact_path, metadata, ingestion_settings, force=force, clobber=clobber, dry_run=dry_run
+    )
 
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold cyan", justify="right")
@@ -575,9 +579,21 @@ def ingest(
     details.add_row("Stored columns", ", ".join(result["columns"]))
     if result["replaced"]:
         action = "Clobbered" if clobber else "Recovered"
-        details.add_row(action, f"Replaced {result['replaced_rows']} row(s) with the same UID")
+        if dry_run:
+            details.add_row("Would replace", f"{result['replaced_rows']} same-UID row(s)")
+        else:
+            details.add_row(action, f"Replaced {result['replaced_rows']} row(s) with the same UID")
+    if dry_run:
+        details.add_row("Write", "None; database and artifacts unchanged")
     console = Console()
-    console.print(Panel(details, title="[bold green]✓ Ingested run", border_style="green"))
+    title = "[bold green]✓ Dry run passed" if dry_run else "[bold green]✓ Ingested run"
+    console.print(Panel(details, title=title, border_style="green"))
+    if dry_run:
+        _print_ingest_schema(
+            console, result["runs_table"], result["summary_table"],
+            result["column_types"], result["summary_column_types"],
+            title="Proposed database schema",
+        )
     inferred_types = result["inferred_types"]
     if inferred_types:
         suggestions = "\n".join(
@@ -594,16 +610,41 @@ def ingest(
         )
 
 
+def _print_ingest_schema(
+    console: Console,
+    runs_table: str,
+    summary_table: str,
+    run_types: dict[str, str],
+    summary_types: dict[str, str],
+    *,
+    title: str,
+) -> None:
+    """Display both table headers and their storage types."""
+    schema = Table(title=title, show_header=True, header_style="bold")
+    schema.add_column("Table")
+    schema.add_column("Column")
+    schema.add_column("Type")
+    for table_name, columns in ((runs_table, run_types), (summary_table, summary_types)):
+        for column, type_name in columns.items():
+            schema.add_row(str(table_name), column, type_name)
+    console.print(schema)
+
+
 @cli.command("ingest-bulk")
 @click.argument("artifact_root", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--settings", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--database", type=click.Path(path_type=Path), help="Path for a new DuckDB database.")
 @click.option("--batch-size", type=click.IntRange(min=1), default=1000, show_default=True)
+@click.option("--dry-run", is_flag=True, help="Validate all runs without creating the database.")
 @handle_errors
 def ingest_bulk(
-    artifact_root: Path, settings: Path | None, database: Path | None, batch_size: int
+    artifact_root: Path,
+    settings: Path | None,
+    database: Path | None,
+    batch_size: int,
+    dry_run: bool,
 ) -> None:
-    """Create a new database from direct child directories and tar archives."""
+    """Create or preview a new database from child directories and tar archives."""
     ingestion_settings = load_ingest_settings(settings)
     if database is not None:
         ingestion_settings["database"]["path"] = str(database)
@@ -612,12 +653,39 @@ def ingest_bulk(
         for entry in artifact_root.iterdir()
         if entry.is_dir() or (entry.is_file() and is_tar_archive(entry))
     )
-    result = bulk_ingest_initial(artifacts, ingestion_settings, batch_size=batch_size)
-    click.echo(f"Ingested {result['run_count']} runs into {result['database']}")
+    result = bulk_ingest_initial(
+        artifacts, ingestion_settings, batch_size=batch_size, dry_run=dry_run
+    )
+    details = Table.grid(padding=(0, 2))
+    details.add_column(style="bold cyan", justify="right")
+    details.add_column()
+    details.add_row("Source", str(artifact_root))
+    details.add_row("Database", str(result["database"]))
+    details.add_row("Result", f"Validated {result['run_count']} runs" if dry_run else f"Ingested {result['run_count']} runs")
+    details.add_row("Batches", str(result["batch_count"]))
+    details.add_row("Batch size", str(batch_size))
+    if dry_run:
+        details.add_row("Write", "None; destination database was not created")
+    console = Console()
+    title = "[bold green]✓ Bulk dry run passed" if dry_run else "[bold green]✓ Bulk import complete"
+    console.print(Panel(details, title=title, border_style="green"))
+    _print_ingest_schema(
+        console, result["runs_table"], result["summary_table"],
+        result["column_types"], result["summary_column_types"],
+        title="Proposed database schema" if dry_run else "Created database schema",
+    )
     if result["inferred_types"]:
-        click.echo(
-            "Inferred new column types; declare them in [input.types] for a stable schema: "
-            + ", ".join(f"{key}={value}" for key, value in result["inferred_types"].items())
+        suggestions = "\n".join(
+            f'{column} = "{type_name}"'
+            for column, type_name in result["inferred_types"].items()
+        )
+        console.print(
+            Panel(
+                "Column types inferred during this import. Add these entries to "
+                "[input.types] for a stable schema:\n\n" + suggestions,
+                title="[bold yellow]⚠ Inferred column types",
+                border_style="yellow",
+            )
         )
 
 
