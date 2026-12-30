@@ -590,8 +590,11 @@ def ingest(
     console.print(Panel(details, title=title, border_style="green"))
     if dry_run:
         _print_ingest_schema(
-            console, result["runs_table"], result["summary_table"],
-            result["column_types"], result["summary_column_types"],
+            console,
+            result["runs_table"],
+            result["summary_table"],
+            result["column_types"],
+            result["summary_column_types"],
             title="Proposed database schema",
         )
     inferred_types = result["inferred_types"]
@@ -661,7 +664,12 @@ def ingest_bulk(
     details.add_column()
     details.add_row("Source", str(artifact_root))
     details.add_row("Database", str(result["database"]))
-    details.add_row("Result", f"Validated {result['run_count']} runs" if dry_run else f"Ingested {result['run_count']} runs")
+    details.add_row(
+        "Result",
+        f"Validated {result['run_count']} runs"
+        if dry_run
+        else f"Ingested {result['run_count']} runs",
+    )
     details.add_row("Batches", str(result["batch_count"]))
     details.add_row("Batch size", str(batch_size))
     if dry_run:
@@ -670,14 +678,16 @@ def ingest_bulk(
     title = "[bold green]✓ Bulk dry run passed" if dry_run else "[bold green]✓ Bulk import complete"
     console.print(Panel(details, title=title, border_style="green"))
     _print_ingest_schema(
-        console, result["runs_table"], result["summary_table"],
-        result["column_types"], result["summary_column_types"],
+        console,
+        result["runs_table"],
+        result["summary_table"],
+        result["column_types"],
+        result["summary_column_types"],
         title="Proposed database schema" if dry_run else "Created database schema",
     )
     if result["inferred_types"]:
         suggestions = "\n".join(
-            f'{column} = "{type_name}"'
-            for column, type_name in result["inferred_types"].items()
+            f'{column} = "{type_name}"' for column, type_name in result["inferred_types"].items()
         )
         console.print(
             Panel(
