@@ -67,8 +67,9 @@ def test_bulk_dry_run_validates_full_input_and_leaves_no_database(tmp_path: Path
     settings = _settings(tmp_path)
     artifacts = [_artifact(tmp_path, str(index)) for index in range(3)]
 
-    result = bulk_ingest_initial(((artifact, None) for artifact in artifacts), settings,
-                                 batch_size=2, dry_run=True)
+    result = bulk_ingest_initial(
+        ((artifact, None) for artifact in artifacts), settings, batch_size=2, dry_run=True
+    )
 
     assert result["dry_run"]
     assert result["run_count"] == 3
