@@ -51,7 +51,9 @@ def _insert_batch(
     connection.register("incoming_bulk", frame)
     try:
         incoming = table_columns(connection, "incoming_bulk")
-        existing = table_columns(connection, table_name) if table_exists(connection, table_name) else {}
+        existing = (
+            table_columns(connection, table_name) if table_exists(connection, table_name) else {}
+        )
         targets = dict(existing)
         inferred: dict[str, str] = {}
         for name, configured in configured_types.items():
@@ -78,12 +80,19 @@ def _insert_batch(
                 target.upper(), INTEGER_TYPE_PREFIXES + FLOAT_TYPE_PREFIXES
             )
             compatible = incoming_type.upper() == target.upper()
-            compatible |= incoming_is_number and target_is_number and not (
-                type_starts_with(incoming_type.upper(), FLOAT_TYPE_PREFIXES)
-                and type_starts_with(target.upper(), INTEGER_TYPE_PREFIXES)
+            compatible |= (
+                incoming_is_number
+                and target_is_number
+                and not (
+                    type_starts_with(incoming_type.upper(), FLOAT_TYPE_PREFIXES)
+                    and type_starts_with(target.upper(), INTEGER_TYPE_PREFIXES)
+                )
             )
             compatible |= incoming_type.upper() == "VARCHAR" and target.upper() in {
-                "DATE", "JSON", "TIMESTAMP", "TIMESTAMP WITH TIME ZONE"
+                "DATE",
+                "JSON",
+                "TIMESTAMP",
+                "TIMESTAMP WITH TIME ZONE",
             }
             if not compatible:
                 raise ValueError(
