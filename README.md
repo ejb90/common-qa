@@ -14,7 +14,7 @@ Part of the [Common Tools suite](https://ejb90.github.io/common-tools/).
 
 ## Quick start
 
-From a checkout with [uv](https://docs.astral.sh/uv/) and Python 3.11+, ingest the included sample.
+From a checkout with [uv](https://docs.astral.sh/uv/) and Python 3.12+, ingest the included sample.
 
 ```sh
 uv sync --locked --extra web

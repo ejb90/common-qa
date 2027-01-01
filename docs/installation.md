@@ -1,6 +1,6 @@
 # Installation
 
-common-qa requires Python 3.11 or newer. The base installation includes command-line reporting, ingestion, interactive Plotly output, and CSV/Parquet export. Install the `web` extra to use the dashboard.
+common-qa requires Python 3.12 or newer. The base installation includes command-line reporting, ingestion, interactive Plotly output, and CSV/Parquet export. Install the `web` extra to use the dashboard.
 
 ## Install from PyPI
 
